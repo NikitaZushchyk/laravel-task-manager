@@ -1,18 +1,21 @@
 version: '3.8'
 
 services:
-  php:
+  app:
     build: .
+    container_name: laravel_app
+    working_dir: /var/www/laravel
     volumes:
-      - .:/Learn
+      - .:/var/www
     ports:
       - "8000:8000"
-    command: php -S 0.0.0.0:8000 -t /Learn
     depends_on:
       - db
+    command: php artisan serve --host=0.0.0.0 --port=8000
 
   db:
     image: mysql:8.0
+    container_name: mysql_db
     restart: always
     environment:
       MYSQL_ROOT_PASSWORD: root
@@ -21,3 +24,10 @@ services:
       MYSQL_PASSWORD: 1234
     ports:
       - "3306:3306"
+
+  composer:
+    image: composer:latest
+    container_name: composer
+    working_dir: /var/www/laravel
+    volumes:
+      - .:/var/www
