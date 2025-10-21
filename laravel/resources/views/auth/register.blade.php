@@ -1,5 +1,5 @@
 {{-- Розширюємо твій головний шаблон --}}
-@extends('layouts.main')
+@extends('layouts.app')
 
 {{-- Початок секції контенту --}}
 @section('content')
