@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', 'App\Http\Controllers\MyController@index');
+Route::get('/', function () {
+    return view('welcome');
+});
