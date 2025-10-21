@@ -12,27 +12,49 @@
 <div id="app">
 
     <!-- ======================= ХЕДЕР ПОЧИНАЄТЬСЯ ТУТ ======================= -->
-    <header class="p-3 mb-3 border-bottom bg-light">
+    <header class="p-3 mb-3 border-bottom">
         <div class="container">
             <div class="d-flex flex-wrap align-items-center justify-content-center justify-content-lg-start">
 
-                {{-- Логотип або назва сайту --}}
-                <a href="/" class="d-flex align-items-center mb-2 mb-lg-0 text-dark text-decoration-none me-lg-4">
+                {{-- Логотип. Клас me-lg-auto звідси ВИДАЛЕНО --}}
+                <a href="/" class="d-flex align-items-center mb-2 mb-lg-0 text-dark text-decoration-none">
                     <strong>ProjectManager</strong>
                 </a>
 
-                {{-- Посилання в меню --}}
-                <ul class="nav col-12 col-lg-auto me-lg-auto mb-2 justify-content-center mb-md-0">
-                    <li><a href="/main" class="nav-link px-2 link-secondary">Головна</a></li>
-                    <li><a href="#" class="nav-link px-2 link-dark">Проєкти</a></li>
-                    <li><a href="#" class="nav-link px-2 link-dark">Користувачі</a></li>
-                </ul>
+                @auth
+                    {{-- Навігація. Клас me-lg-auto ДОДАНО сюди. --}}
+                    {{-- Також додано me-2 для невеликого відступу від лого --}}
+                    <ul class="nav col-12 col-lg-auto me-lg-auto mb-2 justify-content-center mb-md-0 ms-4">
+                        <li><a href="/main" class="nav-link px-2 link-secondary">Головна</a></li>
+                        <li><a href="#" class="nav-link px-2 link-dark">Проєкти</a></li>
+                        <li><a href="#" class="nav-link px-2 link-dark">Користувачі</a></li>
+                    </ul>
 
-                {{-- Кнопки входу та реєстрації --}}
-                <div class="text-end">
-                    <a href="/login" role="button" class="btn btn-outline-dark me-2">Увійти</a>
-                    <a href="/register" role="button" class="btn btn-primary">Реєстрація</a>
-                </div>
+                    {{-- Випадаюче меню профілю залишається без змін --}}
+                    <div class="dropdown text-end">
+                        <a href="#" class="d-block link-dark text-decoration-none dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                            <strong>{{ Auth::user()->name }}</strong>
+                        </a>
+                        <ul class="dropdown-menu text-small">
+                            <li><a class="dropdown-item" href="#">Мій профіль</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form method="POST" action="/logout">
+                                    @csrf
+                                    <button type="submit" class="dropdown-item">Вийти</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                @endauth
+
+                @guest
+                    {{-- Для гостя кнопки відразу відштовхуємо вправо --}}
+                    <div class="text-end ms-auto">
+                        <a href="/login" role="button" class="btn btn-outline-dark me-2">Увійти</a>
+                        <a href="/register" role="button" class="btn btn-primary">Реєстрація</a>
+                    </div>
+                @endguest
 
             </div>
         </div>

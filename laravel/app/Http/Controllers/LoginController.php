@@ -21,4 +21,10 @@ class LoginController extends Controller
         }
         return back()->with('fail','Wrong Email or Password');
     }
+    function logout(Request $request){
+        auth()->logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+        return redirect('/');
+    }
 }

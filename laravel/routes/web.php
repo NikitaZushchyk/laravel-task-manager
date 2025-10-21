@@ -9,8 +9,11 @@ Route::get('/', function () {
 });
 Route::get('/main', function () {
     return view('main');
-});
+})->middleware('auth');
+
 Route::get('/register', [RegisterController::class, 'create']);
 Route::post('/register', [RegisterController::class, 'store']);
+
 Route::get('/login', [LoginController::class, 'index']);
-Route::post('/login', [LoginController::class, 'login']);
+Route::post('/login', [LoginController::class, 'login'])->name('login');
+Route::post('/logout', [LoginController::class, 'logout']);
