@@ -23,15 +23,15 @@
 
                 {{-- Посилання в меню --}}
                 <ul class="nav col-12 col-lg-auto me-lg-auto mb-2 justify-content-center mb-md-0">
-                    <li><a href="#" class="nav-link px-2 link-secondary">Головна</a></li>
+                    <li><a href="/main" class="nav-link px-2 link-secondary">Головна</a></li>
                     <li><a href="#" class="nav-link px-2 link-dark">Проєкти</a></li>
                     <li><a href="#" class="nav-link px-2 link-dark">Користувачі</a></li>
                 </ul>
 
                 {{-- Кнопки входу та реєстрації --}}
                 <div class="text-end">
-                    <a href="#" role="button" class="btn btn-outline-dark me-2">Увійти</a>
-                    <a href="#" role="button" class="btn btn-primary">Реєстрація</a>
+                    <a href="/login" role="button" class="btn btn-outline-dark me-2">Увійти</a>
+                    <a href="/register" role="button" class="btn btn-primary">Реєстрація</a>
                 </div>
 
             </div>
