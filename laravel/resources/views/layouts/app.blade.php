@@ -31,21 +31,36 @@
                     </ul>
 
                     {{-- Випадаюче меню профілю залишається без змін --}}
-                    <div class="dropdown text-end">
-                        <a href="#" class="d-block link-dark text-decoration-none dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
-                            <strong>{{ Auth::user()->name }}</strong>
-                        </a>
-                        <ul class="dropdown-menu text-small">
-                            <li><a class="dropdown-item" href="#">Мій профіль</a></li>
-                            <li><hr class="dropdown-divider"></li>
-                            <li>
-                                <form method="POST" action="/logout">
-                                    @csrf
-                                    <button type="submit" class="dropdown-item">Вийти</button>
-                                </form>
-                            </li>
-                        </ul>
-                    </div>
+                    @if (!in_array(Route::currentRouteName(), ['profile', 'profile.edit']))
+                        <div class="dropdown text-end">
+                            <a href="#" class="d-block link-dark text-decoration-none dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+
+                                {{-- === ОСЬ ТВОЯ ЗМІНА === --}}
+                                @if(auth()->user()->avatar)
+                                    {{-- Якщо є аватар - показуємо його --}}
+                                    <img src="{{ asset('storage/' . auth()->user()->avatar) }}"
+                                         alt="{{ auth()->user()->name }}"
+                                         class="rounded-circle"
+                                         style="width: 32px; height: 32px; object-fit: cover;">
+                                @else
+                                    {{-- Якщо аватара немає - показуємо ім'я --}}
+                                    <strong>{{ Auth::user()->name }}</strong>
+                                @endif
+                                {{-- ======================= --}}
+
+                            </a>
+                            <ul class="dropdown-menu text-small">
+                                <li><a class="dropdown-item" href="{{ route('profile') }}">Мій профіль</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <form method="POST" action="{{ route('logout') }}">
+                                        @csrf
+                                        <button type="submit" class="dropdown-item">Вийти</button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                    @endif
                 @endauth
 
                 @guest

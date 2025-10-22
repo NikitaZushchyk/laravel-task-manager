@@ -11,12 +11,9 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('crypto_rates', function (Blueprint $table) {
-            $table->id();
-            $table->string('pair'); // EUR/BTC, EUR/ETH, EUR/LTC
-            $table->decimal('price', 20, 10);
-            $table->timestamp('fetched_at');
-            $table->timestamps();
+        Schema::table('users', function (Blueprint $table) {
+            //
+            $table->string('avatar')->after('email')->nullable();
         });
     }
 
@@ -25,6 +22,9 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('crypto_rates');
+        Schema::table('users', function (Blueprint $table) {
+            //
+            $table->dropColumn('avatar');
+        });
     }
 };
