@@ -15,13 +15,11 @@
                             {{-- Місце для Аватара (Заглушка) --}}
                             <div class="flex-shrink-0 me-3">
                                 @if(auth()->user()->avatar)
-                                    {{-- 1. ПРАВИЛЬНО: Погазуємо <img>, якщо аватар є --}}
                                     <img src="{{ asset('storage/' . auth()->user()->avatar) }}"
                                          alt="{{ auth()->user()->name }}"
                                          class="rounded-circle"
                                          style="width: 100px; height: 100px; object-fit: cover;">
                                 @else
-                                    {{-- 2. ПРАВИЛЬНО: Погазуємо заглушку, якщо аватара НЕМАЄ --}}
                                     <div class="rounded-circle bg-secondary d-flex justify-content-center align-items-center text-white"
                                          style="width: 100px; height: 100px; font-size: 32px;">
                                         {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
@@ -39,7 +37,6 @@
                                 <p class="card-text small text-muted mb-0">
                                     Аккаунт створено: {{ Auth::user()->created_at->format('d.m.Y') }}
                                 </p>
-                                {{-- Можеш додати сюди іншу інфу --}}
                             </div>
                         </div>
                     </div>
@@ -56,6 +53,44 @@
                         </a>
                     </div>
                 </div>
+
+                {{-- ====================================================== --}}
+                {{-- БЛОК "ВЕРИФІКАЦІЯ ПОШТИ" (НОВИЙ) --}}
+                {{-- ====================================================== --}}
+                @if (auth()->user() && ! auth()->user()->hasVerifiedEmail())
+                    <div class="card mb-4 border-warning">
+                        <h5 class="card-header bg-warning-subtle text-warning-emphasis border-warning">
+                            Підтвердження Email
+                        </h5>
+                        <div class="card-body">
+                            <p class="card-text text-warning-emphasis">
+                                Ваша email адреса <strong class="text-dark">{{ auth()->user()->email }}</strong> не підтверджена.
+                            </p>
+                            <p class="card-text text-muted small">
+                                Будь ласка, натисніть кнопку нижче, щоб ми відправили вам лист із посиланням для верифікації.
+                            </p>
+
+                            {{-- Форма для повторної відправки --}}
+                            <form method="POST" action="{{ route('verification.send') }}" class="mt-3">
+                                @csrf
+                                <button type="submit" class="btn btn-primary">
+                                    Відправити лист
+                                </button>
+                            </form>
+
+                            {{-- Повідомлення про успішну відправку --}}
+                            @if (session('message'))
+                                <div class="alert alert-success mt-3 mb-0" role="alert">
+                                    {{ session('message') }}
+                                </div>
+                            @endif
+                        </div>
+                    </div>
+                @endif
+                {{-- ====================================================== --}}
+                {{-- КІНЕЦЬ НОВОГО БЛОКУ --}}
+                {{-- ====================================================== --}}
+
 
                 {{-- БЛОК "ВИХІД" --}}
                 <div class="card mb-4">
@@ -86,24 +121,28 @@
                         onsubmit="return confirm('Ви впевнені, що хочете видалити свій аккаунт?');">
                             @csrf
                             @method('DELETE')
-                            {{-- ДОДАЙ ЦЕЙ БЛОК --}}
                             <div class="mb-3">
                                 <label for="password" class="form-label text-danger-emphasis">
                                     Для підтвердження введіть свій пароль:
                                 </label>
                                 <input type="password"
-                                       class="form-control @error('password') is-invalid @enderror"
+                                       class="form-control @error('password', 'userDeletion') is-invalid @enderror"
                                        id="password"
                                        name="password"
                                        required>
-
-                                @error('password')
+                                {{--
+                                    Примітка: Я додав 'userDeletion' до @error.
+                                    Це назва Error Bag. Корисно, якщо на сторінці
+                                    є кілька форм з полем 'password', щоб помилки
+                                    не плуталися. У твоєму контролері видалення
+                                    треба буде так само обробляти помилку.
+                                --}}
+                                @error('password', 'userDeletion')
                                 <div class="invalid-feedback">
                                     {{ $message }}
                                 </div>
                                 @enderror
                             </div>
-                            {{-- ----------------- --}}
                             <button type="submit" class="btn btn-danger">
                                 Видалити аккаунт
                             </button>
