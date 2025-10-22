@@ -92,18 +92,34 @@
                             ЗАГЛУШКА ФОРМИ ПАРОЛЯ
                             action="{{ route('password.update') }}" method="POST"
                         --}}
-                        <form action="#" method="POST">
+                        <form action="{{ route('password.update') }}" method="POST">
                             @csrf
+                            @method('PATCH')
                             {{-- @method('PUT') --}}
 
                             <div class="mb-3">
                                 <label for="current_password" class="form-label">Поточний пароль</label>
-                                <input type="password" class="form-control" id="current_password" name="current_password" required>
+                                <input type="password"
+                                       class="form-control @error('current_password') is-invalid @enderror"
+                                       id="current_password" name="current_password" required>
+                                @error('current_password')
+                                <div class="invalid-feedback">
+                                    {{ $message }}
+                                </div>
+                                @enderror
                             </div>
 
                             <div class="mb-3">
                                 <label for="password" class="form-label">Новий пароль</label>
-                                <input type="password" class="form-control" id="password" name="password" required>
+                                <input type="password"
+                                       class="form-control @error('password') is-invalid @enderror"
+                                       id="password" name="password" required>
+
+                                @error('password')
+                                <div class="invalid-feedback">
+                                    {{ $message }}
+                                </div>
+                                @enderror
                             </div>
 
                             <div class="mb-3">

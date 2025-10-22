@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\LoginController;
+use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RegisterController;
 use Illuminate\Support\Facades\Route;
@@ -23,3 +24,5 @@ Route::get('/profile', [ProfileController::class, 'show'])->middleware('auth')->
 Route::get('/profile/edit', [ProfileController::class, 'edit'])->middleware('auth')->name('profile.edit');
 Route::patch('/profile/edit', [ProfileController::class, 'update'])->middleware('auth')->name('profile.update');
 Route::delete('/profile/delete', [ProfileController::class, 'destroy'])->middleware('auth')->name('profile.destroy');
+
+Route::patch('/password/update', [PasswordController::class, 'updatePassword'])->middleware('auth')->name('password.update');
