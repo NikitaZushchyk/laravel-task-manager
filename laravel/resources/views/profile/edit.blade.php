@@ -23,34 +23,63 @@
                 <div class="card mb-4">
                     <h5 class="card-header">Змінити аватар</h5>
                     <div class="card-body">
-                        {{--
-                            ЗАГЛУШКА ФОРМИ АВАТАРА
-                            Коли будеш реалізовувати, не забудь додати:
-                            action="{{ route('avatar.update') }}" method="POST" enctype="multipart/form-data"
-                        --}}
-                        <form action="#" method="POST">
+
+                        {{-- Форма для ЗАВАНТАЖЕННЯ / ОНОВЛЕННЯ аватара --}}
+                        <form action="{{ route('avatar.update') }}" method="POST" enctype="multipart/form-data">
                             @csrf
-                            {{-- @method('PATCH') --}}
+                            @method('PATCH')
 
                             <div class="d-flex align-items-center">
-                                {{-- Поточний Аватар (Заглушка) --}}
+
+                                {{-- Поточний Аватар --}}
                                 <div class="flex-shrink-0 me-3">
-                                    <div class="rounded-circle bg-secondary d-flex justify-content-center align-items-center text-white"
-                                         style="width: 80px; height: 80px; font-size: 32px;">
-                                        {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
-                                    </div>
+                                    @if(auth()->user()->avatar)
+                                        {{-- 1. ПРАВИЛЬНО: Погазуємо <img>, якщо аватар є --}}
+                                        <img src="{{ asset('storage/' . auth()->user()->avatar) }}"
+                                             alt="{{ auth()->user()->name }}"
+                                             class="rounded-circle"
+                                             style="width: 80px; height: 80px; object-fit: cover;">
+                                    @else
+                                        {{-- 2. ПРАВИЛЬНО: Погазуємо заглушку, якщо аватара НЕМАЄ --}}
+                                        <div class="rounded-circle bg-secondary d-flex justify-content-center align-items-center text-white"
+                                             style="width: 80px; height: 80px; font-size: 32px;">
+                                            {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
+                                        </div>
+                                    @endif
                                 </div>
 
                                 {{-- Поле для завантаження файлу --}}
                                 <div class="flex-grow-1">
-                                    <label for="avatarFile" class="form-label">Оберіть новий файл</label>
-                                    <input class="form-control" type="file" id="avatarFile" name="avatar">
+                                    <label for="avatarFile" class="form-label">Обрати новий файл</label>
+                                    {{-- Додав обробку помилок валідації --}}
+                                    <input class="form-control @error('avatar') is-invalid @enderror"
+                                           type="file" id="avatarFile" name="avatar">
+                                    @error('avatar')
+                                    <div class="invalid-feedback">
+                                        {{ $message }}
+                                    </div>
+                                    @enderror
                                     <div class="form-text">Дозволені формати: JPG, PNG. Макс. розмір: 2MB.</div>
                                 </div>
                             </div>
 
                             <button type="submit" class="btn btn-primary mt-3">Зберегти аватар</button>
                         </form>
+
+                        {{-- 3. ДОДАНО: Форма для ВИДАЛЕННЯ аватара --}}
+                        {{-- Вона з'явиться, тільки якщо аватар існує --}}
+                        @if (auth()->user()->avatar)
+                            <hr> {{-- Розділювач для краси --}}
+
+                            <form action="{{ route('avatar.destroy') }}" {{-- ЗАГЛУШКА: Постав сюди route('avatar.destroy') --}}
+                            method="POST"
+                                  onsubmit="return confirm('Ви впевнені, що хочете видалити аватар?');">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn btn-outline-danger">Видалити аватар</button>
+                            </form>
+                        @endif
+
                     </div>
                 </div>
 

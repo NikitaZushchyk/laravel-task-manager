@@ -18,6 +18,6 @@ class PasswordController extends Controller
             return redirect()->back()->withErrors(['current_password' => 'Введено невірний пароль.']);
         }
         $user->update(['password' => Hash::make($request->password)]);
-        return redirect()->back()->with('status', 'Парольь успішно оновлено!');
+        return redirect()->back()->with('status', 'Пароль успішно оновлено!');
     }
 }

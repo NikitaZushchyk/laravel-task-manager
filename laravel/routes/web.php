@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AvatarController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\ProfileController;
@@ -26,3 +27,6 @@ Route::patch('/profile/edit', [ProfileController::class, 'update'])->middleware(
 Route::delete('/profile/delete', [ProfileController::class, 'destroy'])->middleware('auth')->name('profile.destroy');
 
 Route::patch('/password/update', [PasswordController::class, 'updatePassword'])->middleware('auth')->name('password.update');
+
+Route::patch('avatar/update', [AvatarController::class, 'updateAvatar'])->middleware('auth')->name('avatar.update');
+Route::delete('/avatar/destroy', [AvatarController::class, 'destroyAvatar'])->middleware('auth')->name('avatar.destroy');

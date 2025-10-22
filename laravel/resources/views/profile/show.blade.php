@@ -14,12 +14,19 @@
 
                             {{-- Місце для Аватара (Заглушка) --}}
                             <div class="flex-shrink-0 me-3">
-                                {{-- Проста заглушка 100x100px. Пізніше заміниш на <img> --}}
-                                <div class="rounded-circle bg-secondary d-flex justify-content-center align-items-center text-white"
-                                     style="width: 100px; height: 100px; font-size: 40px;">
-                                    {{-- Беремо першу літеру імені --}}
-                                    {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
-                                </div>
+                                @if(auth()->user()->avatar)
+                                    {{-- 1. ПРАВИЛЬНО: Погазуємо <img>, якщо аватар є --}}
+                                    <img src="{{ asset('storage/' . auth()->user()->avatar) }}"
+                                         alt="{{ auth()->user()->name }}"
+                                         class="rounded-circle"
+                                         style="width: 100px; height: 100px; object-fit: cover;">
+                                @else
+                                    {{-- 2. ПРАВИЛЬНО: Погазуємо заглушку, якщо аватара НЕМАЄ --}}
+                                    <div class="rounded-circle bg-secondary d-flex justify-content-center align-items-center text-white"
+                                         style="width: 100px; height: 100px; font-size: 32px;">
+                                        {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
+                                    </div>
+                                @endif
                             </div>
 
                             {{-- Інформація про користувача --}}
