@@ -31,21 +31,23 @@
                     </ul>
 
                     {{-- Випадаюче меню профілю залишається без змін --}}
+                @if (!in_array(Route::currentRouteName(),['profile','profile.edit']))
                     <div class="dropdown text-end">
                         <a href="#" class="d-block link-dark text-decoration-none dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
                             <strong>{{ Auth::user()->name }}</strong>
                         </a>
                         <ul class="dropdown-menu text-small">
-                            <li><a class="dropdown-item" href="#">Мій профіль</a></li>
+                            <li><a class="dropdown-item" href="/profile">Мій профіль</a></li>
                             <li><hr class="dropdown-divider"></li>
                             <li>
-                                <form method="POST" action="/logout">
+                                <form method="POST" action="{{ route('logout') }}">
                                     @csrf
                                     <button type="submit" class="dropdown-item">Вийти</button>
                                 </form>
                             </li>
                         </ul>
                     </div>
+                    @endif
                 @endauth
 
                 @guest
