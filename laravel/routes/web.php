@@ -21,5 +21,5 @@ Route::post('/logout', [LoginController::class, 'logout'])->name('logout');;
 
 Route::get('/profile', [ProfileController::class, 'show'])->middleware('auth')->name('profile');
 Route::get('/profile/edit', [ProfileController::class, 'edit'])->middleware('auth')->name('profile.edit');
-Route::post('/profile/edit', [ProfileController::class, 'update'])->middleware('auth')->name('profile.update');
+Route::patch('/profile/edit', [ProfileController::class, 'update'])->middleware('auth')->name('profile.update');
 Route::delete('/profile/delete', [ProfileController::class, 'destroy'])->middleware('auth')->name('profile.destroy');

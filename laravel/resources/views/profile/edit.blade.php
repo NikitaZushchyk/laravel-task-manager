@@ -4,7 +4,14 @@
     <div class="container py-5">
         <div class="row justify-content-center">
             <div class="col-lg-8">
-
+                {{-- ===== ВСТАВ ЦЕЙ БЛОК СЮДИ ===== --}}
+                @if (session('status'))
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        {{ session('status') }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                @endif
+                {{-- =================================== --}}
                 <div class="d-flex justify-content-between align-items-center mb-4">
                     <h1 class="h2 mb-0">Редагування профілю</h1>
                     <a href="{{ route('profile') }}" class="btn btn-outline-secondary">
@@ -55,8 +62,9 @@
                             ЗАГЛУШКА ФОРМИ ІНФО
                             action="{{ route('profile.update') }}" method="POST"
                         --}}
-                        <form action="#" method="POST">
+                        <form action="{{ route('profile.update') }}" method="POST">
                             @csrf
+                            @method('Patch')
                             {{-- @method('PATCH') --}}
 
                             <div class="mb-3">

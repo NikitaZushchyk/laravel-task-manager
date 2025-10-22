@@ -79,6 +79,24 @@
                         onsubmit="return confirm('Ви впевнені, що хочете видалити свій аккаунт?');">
                             @csrf
                             @method('DELETE')
+                            {{-- ДОДАЙ ЦЕЙ БЛОК --}}
+                            <div class="mb-3">
+                                <label for="password" class="form-label text-danger-emphasis">
+                                    Для підтвердження введіть свій пароль:
+                                </label>
+                                <input type="password"
+                                       class="form-control @error('password') is-invalid @enderror"
+                                       id="password"
+                                       name="password"
+                                       required>
+
+                                @error('password')
+                                <div class="invalid-feedback">
+                                    {{ $message }}
+                                </div>
+                                @enderror
+                            </div>
+                            {{-- ----------------- --}}
                             <button type="submit" class="btn btn-danger">
                                 Видалити аккаунт
                             </button>
