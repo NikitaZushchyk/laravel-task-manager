@@ -47,4 +47,11 @@ class User extends Authenticatable implements MustVerifyEmail
             'password' => 'hashed',
         ];
     }
+    public function projects(){
+        return $this->belongstoMany(Project::class);
+    }
+    public function ownedProjects()
+    {
+        return $this->hasMany(Project::class, 'user_id');
+    }
 }
