@@ -41,7 +41,7 @@ class ProjectController extends Controller
     function show(Project $project){
         $user = auth()->user();
         $isOwner = ($user->id === $project->user_id);
-        $isMember = $project->members()->where('user_id', $user->id)->exists();
+        $isMember = $project->users()->where('user_id', $user->id)->exists();
         $isAdmin = ($user->role === 'admin');
         if (!$isOwner && !$isMember && !$isAdmin) {
             abort(403, 'Ви не маєте доступу до перегляду цього проєкту');
