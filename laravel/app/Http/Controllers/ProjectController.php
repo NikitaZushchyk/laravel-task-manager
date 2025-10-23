@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\Project;
+use Illuminate\Support\Facades\Storage;
 
 class ProjectController extends Controller
 {
@@ -14,5 +16,76 @@ class ProjectController extends Controller
         $participatingProjects = $user->projects;
 
         return view('projects.index', compact('ownedProjects', 'participatingProjects'));
+    }
+    function create(){
+        return view('projects.create');
+    }
+    function store(Request $request){
+        $validated = $request->validate([
+            'title' => 'required|string|max:255',
+            'description' => 'required|string',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048'
+        ]);
+        $path = null;
+        if ($request->hasFile('image')) {
+            $path = $request->file('image')->store('images', 'public');
+        }
+        Project::create([
+            'user_id' => auth()->user()->id,
+            'title' => $validated['title'],
+            'description' => $validated['description'],
+            'image' => $path
+        ]);
+        return redirect()->route('projects')->with('success', 'Проєкт успішно створенно!');
+    }
+    function show(Project $project){
+        return view('projects.show', compact('project'));
+    }
+    function edit(Project $project){
+        if (auth()->id() !== $project->user_id) {
+            abort(403, 'Ви не маєте доступу до цієї сторінки');
+        }
+        return view('projects.edit', compact('project'));
+    }
+    function update(Request $request, Project $project){
+        if (auth()->id() !== $project->user_id) {
+            abort(403, 'Ви не маєте доступу до цієї сторінки');
+        }
+        $validated = $request->validate([
+            'title' => 'required|string|max:255',
+            'description' => 'required|string',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048'
+        ]);
+        $dataToUpdate = [
+            'title' => $validated['title'],
+            'description' => $validated['description'],
+        ];
+        $oldImagePath = null;
+
+        if ($request->hasFile('image')) {
+
+            if ($project->image) {
+                $oldImagePath = $project->image;
+            }
+
+            $path = $request->file('image')->store('project_covers', 'public');
+
+            $dataToUpdate['image'] = $path;
+        }
+
+        $project->update($dataToUpdate);
+
+        if($oldImagePath){
+            Storage::disk('public')->delete($oldImagePath);
+        }
+
+        return redirect()->route('project.show',$project)->with('success', 'Проєкт успішно редаговано!');
+    }
+    function destroy(Project $project){
+        if (auth()->id() !== $project->user_id) {
+            abort(403, 'Ви не маєте доступу до цієї сторінки');
+        }
+        $project->delete();
+        return redirect()->route('projects')->with('success', 'Проєкт успішно видалено!');
     }
 }

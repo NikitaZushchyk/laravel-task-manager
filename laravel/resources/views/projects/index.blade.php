@@ -4,7 +4,32 @@
 {{-- Все, що всередині цієї секції, буде вставлено в @yield('content') --}}
 @section('content')
     <div class="container">
+        {{-- ======================= БЛОК ДЛЯ FLASH-ПОВІДОМЛЕНЬ ======================= --}}
 
+        {{-- Перевіряємо, чи є у сесії повідомлення з ключем 'success' --}}
+        @if (session('success'))
+            {{--
+              alert-dismissible - додає хрестик "закрити"
+              fade show - додає анімацію появи та закриття
+            --}}
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <strong>Успіх!</strong> {{ session('success') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        @endif
+
+        {{--
+          (Опціонально) Ти можеш додати такий самий блок для помилок,
+          просто зміни 'success' на 'error', а 'alert-success' на 'alert-danger'
+        --}}
+        @if (session('error'))
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <strong>Помилка!</strong> {{ session('error') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        @endif
+
+        {{-- ======================= КІНЕЦЬ БЛОКУ ПОВІДОМЛЕНЬ ======================= --}}
         <div class="d-flex justify-content-between align-items-center mb-4">
             <h1>Мої Проєкти</h1>
 

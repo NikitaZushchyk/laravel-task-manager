@@ -49,5 +49,9 @@ Route::post('/email/verification-notification', function (Request $request) {
 })->middleware(['auth', 'throttle:6,1'])->name('verification.send');
 
 Route::get('/projects', [ProjectController::class, 'index'])->middleware('auth')->name('projects');
-Route::get('/project/show', [ProjectController::class, 'show'])->middleware('auth')->name('project.show');
+Route::get('/project/show/{project}', [ProjectController::class, 'show'])->middleware('auth')->name('project.show');
 Route::get('/project/create', [ProjectController::class, 'create'])->middleware('auth')->name('project.create');
+Route::post('/project/create', [ProjectController::class, 'store'])->middleware('auth')->name('project.store');
+Route::get('/project/{project}/edit', [ProjectController::class, 'edit'])->middleware('auth')->name('project.edit');
+Route::put('/project/{project}/edit', [ProjectController::class, 'update'])->middleware('auth')->name('project.update');
+Route::delete('/project/{project}/delete', [ProjectController::class, 'destroy'])->middleware('auth')->name('project.destroy');
