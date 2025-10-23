@@ -26,7 +26,7 @@
                     {{-- Також додано me-2 для невеликого відступу від лого --}}
                     <ul class="nav col-12 col-lg-auto me-lg-auto mb-2 justify-content-center mb-md-0 ms-4">
                         <li><a href="/main" class="nav-link px-2 link-secondary">Головна</a></li>
-                        <li><a href="#" class="nav-link px-2 link-dark">Проєкти</a></li>
+                        <li><a href="{{ route('projects') }}" class="nav-link px-2 link-dark">Проєкти</a></li>
                         <li><a href="#" class="nav-link px-2 link-dark">Користувачі</a></li>
                     </ul>
 
