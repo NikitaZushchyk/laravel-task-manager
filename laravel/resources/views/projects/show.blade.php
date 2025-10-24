@@ -2,7 +2,7 @@
 
 @section('content')
     <div class="container">
-        {{-- ======================= ВСТАВЛЯЙ КОД СЮДИ ======================= --}}
+        {{-- ======================= СПОВІЩЕННЯ ======================= --}}
         @if (session('success'))
             <div class="alert alert-success alert-dismissible fade show" role="alert">
                 <strong>Успіх!</strong> {{ session('success') }}
@@ -54,9 +54,6 @@
                         <hr>
 
                         {{-- Опис --}}
-                        {{-- {!! nl2br(e($project->description)) !!}
-                             це безпечний спосіб вивести текст,
-                             зберігши переноси рядків (якщо вони є) --}}
                         <div class="fs-5" style="white-space: pre-wrap;">{{ $project->description }}</div>
                     </div>
                 </div>
@@ -70,10 +67,6 @@
                 {{-- ----------------------------- --}}
                 {{-- КНОПКИ КЕРУВАННЯ (ТІЛЬКИ ДЛЯ ВЛАСНИКА) --}}
                 {{-- ----------------------------- --}}
-
-                {{-- Ти правильно вгадав логіку!
-                     Ми перевіряємо, чи ID залогіненого юзера
-                     збігається з 'user_id' (власником) цього проєкту. --}}
                 @if (auth()->id() === $project->user_id)
                     <div class="card shadow-sm mb-3">
                         <div class="card-header">
@@ -88,17 +81,42 @@
                                     </svg>
                                     Редагувати проєкт
                                 </a>
-                                <a href="#" class="btn btn-success">
+
+                                <button class="btn btn-success" type="button" data-bs-toggle="collapse" data-bs-target="#addUserFormCollapse" aria-expanded="false" aria-controls="addUserFormCollapse">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-person-plus-fill" viewBox="0 0 16 16">
                                         <path d="M1 14s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1zm5-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6"/>
                                         <path fill-rule="evenodd" d="M13.5 5a.5.5 0 0 1 .5.5V7h1.5a.5.5 0 0 1 0 1H14v1.5a.5.5 0 0 1-1 0V8h-1.5a.5.5 0 0 1 0-1H13V5.5a.5.5 0 0 1 .5-.5"/>
                                     </svg>
                                     Додати користувача
-                                </a>
+                                </button>
                             </div>
-                        </div>
-                    </div>
+
+                            {{-- Блок з формою --}}
+                            <div class="collapse @if($errors->has('email')) show @endif" id="addUserFormCollapse">
+                                <hr>
+                                <form action="{{ route('project.add', $project) }}" method="POST">
+                                    @csrf
+                                    <div class="mb-3">
+                                        <label for="email" class="form-label small">Email користувача:</label>
+                                        <input type="email"
+                                               class="form-control form-control-sm @error('email') is-invalid @enderror"
+                                               id="email"
+                                               name="email"
+                                               value="{{ old('email') }}"
+                                               required>
+                                        @error('email')
+                                        <div class="invalid-feedback small">
+                                            {{ $message }}
+                                        </div>
+                                        @enderror
+                                    </div>
+                                    <button type="submit" class="btn btn-primary btn-sm w-100">Додати</button>
+                                </form>
+                            </div>
+                        </div> {{-- кінець .card-body --}}
+                    </div> {{-- кінець .card --}}
                 @endif
+                {{-- ======================= ТУТ БУВ ЗАЙВИЙ </div> ======================= --}}
 
                 {{-- ----------------------------- --}}
                 {{-- БЛОК "ВЛАСНИК" --}}
@@ -108,23 +126,20 @@
                         <h5 class="mb-0">Власник проєкту</h5>
                     </div>
                     <div class="card-body d-flex align-items-center">
-                        {{-- Використовуємо зв'язок 'owner', який ти створив --}}
                         @if($project->owner->avatar)
                             <img src="{{ asset('storage/' . $project->owner->avatar) }}"
                                  alt="{{ $project->owner->name }}"
                                  class="rounded-circle me-3"
                                  style="width: 48px; height: 48px; object-fit: cover;">
                         @else
-                            {{-- Заглушка, якщо немає аватара --}}
                             <div class="rounded-circle bg-secondary me-3 d-flex align-items-center justify-content-center text-white"
                                  style="width: 48px; height: 48px; font-size: 20px;">
                                 {{ strtoupper(substr($project->owner->name, 0, 1)) }}
                             </div>
                         @endif
                         <div>
-                            {{-- Виводимо ім'я власника. Можна зробити посиланням на його профіль --}}
                             <h6 class="mb-0">
-                                <a href="#" class="text-dark text-decoration-none">
+                                <a href="{{ route('users.show', $project->owner) }}" class="text-dark text-decoration-none">
                                     {{ $project->owner->name }}
                                 </a>
                             </h6>
@@ -141,15 +156,12 @@
                         <h5 class="mb-0">Учасники</h5>
                     </div>
 
-                    {{-- Перевіряємо, чи є взагалі учасники (крім власника) --}}
                     @if ($project->users->isEmpty())
                         <div class="card-body">
                             <p class="text-muted mb-0">У цьому проєкті ще немає учасників.</p>
                         </div>
                     @else
-                        {{-- Використовуємо list-group-flush, щоб список прилягав до країв картки --}}
                         <ul class="list-group list-group-flush">
-                            {{-- Перебираємо всіх учасників зі зв'язку 'members' --}}
                             @foreach ($project->users as $member)
                                 <li class="list-group-item d-flex align-items-center">
                                     @if($member->avatar)
@@ -165,19 +177,19 @@
                                     @endif
                                     <div>
                                         <h6 class="mb-0">
-                                            <a href="#" class="text-dark text-decoration-none">
+                                            <a href="{{ route('users.show', $member) }}" class="text-dark text-decoration-none">
                                                 {{ $member->name }}
                                             </a>
                                         </h6>
                                         <span class="text-muted small">{{ $member->email }}</span>
-                                        D                               </div>
+                                    </div>
                                 </li>
                             @endforeach
                         </ul>
                     @endif
                 </div>
 
-            </div>
-        </div>
-    </div>
+            </div> {{-- кінець .col-md-4 --}}
+        </div> {{-- кінець .row --}}
+    </div> {{-- кінець .container --}}
 @endsection

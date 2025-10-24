@@ -55,6 +55,7 @@ Route::get('/project/create', [ProjectController::class, 'create'])->middleware(
 Route::post('/project/create', [ProjectController::class, 'store'])->middleware('auth')->name('project.store');
 Route::get('/project/{project}/edit', [ProjectController::class, 'edit'])->middleware('auth')->name('project.edit');
 Route::put('/project/{project}/edit', [ProjectController::class, 'update'])->middleware('auth')->name('project.update');
+Route::post('/project/{project}/add', [ProjectController::class, 'add'])->middleware('auth')->name('project.add');
 Route::delete('/project/{project}/delete', [ProjectController::class, 'destroy'])->middleware('auth')->name('project.destroy');
 
 Route::get('/users', [UserController::class, 'index'])->middleware('auth')->name('users');

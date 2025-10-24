@@ -64,7 +64,7 @@
                                 @foreach($allProjects as $project)
                                     <li class="list-group-item d-flex justify-content-between align-items-center px-0">
                                         {{-- Назва проєкту (не клікабельна, як ти і просив) --}}
-                                        <span class="fw-500">{{ $project->name }}</span>
+                                        <span class="fw-500">{{ $project->title }}</span>
 
                                         {{-- Додамо бейдж, щоб було видно роль юзера в проєкті --}}
                                         @if($project->user_id == $user->id)
