@@ -6,6 +6,7 @@ use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\RegisterController;
+use App\Http\Controllers\UserController;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -54,4 +55,8 @@ Route::get('/project/create', [ProjectController::class, 'create'])->middleware(
 Route::post('/project/create', [ProjectController::class, 'store'])->middleware('auth')->name('project.store');
 Route::get('/project/{project}/edit', [ProjectController::class, 'edit'])->middleware('auth')->name('project.edit');
 Route::put('/project/{project}/edit', [ProjectController::class, 'update'])->middleware('auth')->name('project.update');
+Route::post('/project/{project}/add', [ProjectController::class, 'add'])->middleware('auth')->name('project.add');
 Route::delete('/project/{project}/delete', [ProjectController::class, 'destroy'])->middleware('auth')->name('project.destroy');
+
+Route::get('/users', [UserController::class, 'index'])->middleware('auth')->name('users');
+Route::get('/users/{user}', [UserController::class, 'show'])->middleware('auth')->name('users.show');

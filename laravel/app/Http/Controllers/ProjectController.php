@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use App\Models\Project;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 
 class ProjectController extends Controller
 {
@@ -95,5 +97,30 @@ class ProjectController extends Controller
         }
         $project->delete();
         return redirect()->route('projects')->with('success', 'Проєкт успішно видалено!');
+    }
+    function add(Project $project, Request $request){
+        $validated = $request->validate([
+            'email' => [
+                'required',
+                'string',
+                'email',
+                'max:255',
+                Rule::exists('users', 'email')
+            ],
+        ], [
+            'email.exists' => 'Користувача з таким email не існує.'
+        ]);
+        $user = User::where('email', $validated['email'])->first();
+
+        if($project->user_id === $user->id){
+            return redirect()->back()->withErrors(['email' => 'Користувач властник проєкту.']);
+        }
+
+        if($project->users()->where('user_id', $user->id)->exists()){
+            return redirect()->back()->withErrors(['email' => 'Користувач вже участник проєкту.']);
+        }
+
+        $project->users()->attach($user->id);
+        return redirect()->back()->with('success', 'Користувач успішно доданий!');
     }
 }
