@@ -14,20 +14,27 @@ class ProjectController extends Controller
 {
     public function __construct(
         private FileService $fileService
-    ) {}
+    )
+    {
+    }
+
     //
     function index()
     {
         $user = auth()->user();
-        $ownedProjects = $user->ownedProjects;
-        $participatingProjects = $user->projects;
+        $ownedProjects = Project::ownedBy($user)->get();
+        $participatingProjects = Project::participatingIn($user)->get();
 
         return view('projects.index', compact('ownedProjects', 'participatingProjects'));
     }
-    function create(){
+
+    function create()
+    {
         return view('projects.create');
     }
-    function store(ProjectRequest $request){
+
+    function store(ProjectRequest $request)
+    {
         $validated = $request->validated();
         $path = null;
         if ($request->hasFile('image')) {
@@ -45,7 +52,8 @@ class ProjectController extends Controller
     /**
      * @throws AuthorizationException
      */
-    function show(Project $project){
+    function show(Project $project)
+    {
         $this->authorize('view', $project);
 
         return view('projects.show', compact('project'));
@@ -54,7 +62,8 @@ class ProjectController extends Controller
     /**
      * @throws AuthorizationException
      */
-    function edit(Project $project){
+    function edit(Project $project)
+    {
         $this->authorize('update', $project);
 
         return view('projects.edit', compact('project'));
@@ -63,7 +72,8 @@ class ProjectController extends Controller
     /**
      * @throws AuthorizationException
      */
-    function update(ProjectRequest $request, Project $project){
+    function update(ProjectRequest $request, Project $project)
+    {
         $this->authorize('update', $project);
 
         $validated = $request->validated();
@@ -90,13 +100,14 @@ class ProjectController extends Controller
 
         $this->fileService->deleteFile($oldImagePath);
 
-        return redirect()->route('project.show',$project)->with('success', 'Проєкт успішно редаговано!');
+        return redirect()->route('project.show', $project)->with('success', 'Проєкт успішно редаговано!');
     }
 
     /**
      * @throws AuthorizationException
      */
-    function destroy(Project $project){
+    function destroy(Project $project)
+    {
         $this->authorize('delete', $project);
         if ($project->image) {
             $this->fileService->deleteFile($project->image);
@@ -104,7 +115,9 @@ class ProjectController extends Controller
         $project->delete();
         return redirect()->route('projects')->with('success', 'Проєкт успішно видалено!');
     }
-    function add(Project $project, Request $request){
+
+    function add(Project $project, Request $request)
+    {
         $validated = $request->validate([
             'email' => [
                 'required',
@@ -118,11 +131,11 @@ class ProjectController extends Controller
         ]);
         $user = User::where('email', $validated['email'])->first();
 
-        if($project->user_id === $user->id){
+        if ($project->user_id === $user->id) {
             return redirect()->back()->withErrors(['email' => 'Користувач властник проєкту.']);
         }
 
-        if($project->users()->where('user_id', $user->id)->exists()){
+        if ($project->users()->where('user_id', $user->id)->exists()) {
             return redirect()->back()->withErrors(['email' => 'Користувач вже участник проєкту.']);
         }
 

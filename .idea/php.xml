@@ -123,6 +123,8 @@
       <path value="$PROJECT_DIR$/laravel/vendor/phpunit/php-code-coverage" />
       <path value="$PROJECT_DIR$/laravel/vendor/phpunit/php-file-iterator" />
       <path value="$PROJECT_DIR$/laravel/vendor/symfony/clock" />
+      <path value="$PROJECT_DIR$/laravel/vendor/barryvdh/laravel-ide-helper" />
+      <path value="$PROJECT_DIR$/laravel/vendor/barryvdh/reflection-docblock" />
     </include_path>
   </component>
   <component name="PhpProjectSharedConfiguration" php_language_level="8.2" />
