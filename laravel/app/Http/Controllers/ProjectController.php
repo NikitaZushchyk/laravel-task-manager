@@ -2,14 +2,19 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ProjectRequest;
 use App\Models\User;
+use App\Services\FileService;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\Request;
 use App\Models\Project;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class ProjectController extends Controller
 {
+    public function __construct(
+        private FileService $fileService
+    ) {}
     //
     function index()
     {
@@ -22,15 +27,11 @@ class ProjectController extends Controller
     function create(){
         return view('projects.create');
     }
-    function store(Request $request){
-        $validated = $request->validate([
-            'title' => 'required|string|max:255',
-            'description' => 'required|string',
-            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048'
-        ]);
+    function store(ProjectRequest $request){
+        $validated = $request->validated();
         $path = null;
         if ($request->hasFile('image')) {
-            $path = $request->file('image')->store('images', 'public');
+            $path = $this->fileService->storeImage($request->file('image'));
         }
         Project::create([
             'user_id' => auth()->user()->id,
@@ -40,36 +41,38 @@ class ProjectController extends Controller
         ]);
         return redirect()->route('projects')->with('success', 'Проєкт успішно створенно!');
     }
+
+    /**
+     * @throws AuthorizationException
+     */
     function show(Project $project){
-        $user = auth()->user();
-        $isOwner = ($user->id === $project->user_id);
-        $isMember = $project->users()->where('user_id', $user->id)->exists();
-        $isAdmin = ($user->role === 'admin');
-        if (!$isOwner && !$isMember && !$isAdmin) {
-            abort(403, 'Ви не маєте доступу до перегляду цього проєкту');
-        }
+        $this->authorize('view', $project);
 
         return view('projects.show', compact('project'));
     }
+
+    /**
+     * @throws AuthorizationException
+     */
     function edit(Project $project){
-        if (auth()->id() !== $project->user_id) {
-            abort(403, 'Ви не маєте доступу до цієї сторінки');
-        }
+        $this->authorize('update', $project);
+
         return view('projects.edit', compact('project'));
     }
-    function update(Request $request, Project $project){
-        if (auth()->id() !== $project->user_id) {
-            abort(403, 'Ви не маєте доступу до цієї сторінки');
-        }
-        $validated = $request->validate([
-            'title' => 'required|string|max:255',
-            'description' => 'required|string',
-            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048'
-        ]);
+
+    /**
+     * @throws AuthorizationException
+     */
+    function update(ProjectRequest $request, Project $project){
+        $this->authorize('update', $project);
+
+        $validated = $request->validated();
+
         $dataToUpdate = [
             'title' => $validated['title'],
             'description' => $validated['description'],
         ];
+
         $oldImagePath = null;
 
         if ($request->hasFile('image')) {
@@ -78,22 +81,25 @@ class ProjectController extends Controller
                 $oldImagePath = $project->image;
             }
 
-            $path = $request->file('image')->store('project_covers', 'public');
+            $path = $this->fileService->storeImage($request->file('image'));
 
             $dataToUpdate['image'] = $path;
         }
 
         $project->update($dataToUpdate);
 
-        if($oldImagePath){
-            Storage::disk('public')->delete($oldImagePath);
-        }
+        $this->fileService->deleteFile($oldImagePath);
 
         return redirect()->route('project.show',$project)->with('success', 'Проєкт успішно редаговано!');
     }
+
+    /**
+     * @throws AuthorizationException
+     */
     function destroy(Project $project){
-        if (auth()->id() !== $project->user_id) {
-            abort(403, 'Ви не маєте доступу до цієї сторінки');
+        $this->authorize('delete', $project);
+        if ($project->image) {
+            $this->fileService->deleteFile($project->image);
         }
         $project->delete();
         return redirect()->route('projects')->with('success', 'Проєкт успішно видалено!');

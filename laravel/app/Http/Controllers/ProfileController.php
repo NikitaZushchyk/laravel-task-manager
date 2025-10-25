@@ -2,11 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
+use App\Http\Requests\UpdateProfileRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rule;
-
 class ProfileController extends Controller
 {
     //
@@ -16,11 +14,8 @@ class ProfileController extends Controller
     function edit(){
         return view('profile/edit');
     }
-    function update(Request $request){
-        $validatedData = $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => ['required','string','email','max:255',Rule::unique('users')->ignore(auth()->id())],
-        ]);
+    function update(UpdateProfileRequest $request){
+        $validatedData = $request->validated();
         $user = auth()->user();
 
         $user->update($validatedData);
