@@ -2,25 +2,27 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\UpdateAvatarRequest;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
+use App\Services\FileService;
 
 class AvatarController extends Controller
 {
+    public function __construct(
+        private FileService $fileService
+    ) {}
     //
-    function updateAvatar(Request $request){
-        $request->validate([
-            'avatar' => 'required|image|mimes:png,jpg|max:2048',
-        ]);
-        $file =  $request->file('avatar');
-        $path = $file->store('avatars', 'public');
+    function updateAvatar(UpdateAvatarRequest $request){
+        $validatedData = $request->validated();
+
+        $file =  $validatedData['avatar'];
+
+        $path = $this->fileService->storeAvatar($file);
         $user = auth()->user();
         $oldAvatarPath = $user->avatar;
         $user->update(['avatar' => $path]);
 
-        if($oldAvatarPath){
-            Storage::disk('public')->delete($oldAvatarPath);
-        }
+        $this->fileService->deleteFile($oldAvatarPath);
 
         return redirect()->back()->with('status', 'Аватар успішно оновлено!');
     }
@@ -35,7 +37,7 @@ class AvatarController extends Controller
 
             $user->update(['avatar' => null]);
 
-            Storage::disk('public')->delete($oldAvatarPath);
+            $this->fileService->deleteFile($oldAvatarPath);
         }
 
         return redirect()->back()->with('status', 'Аватар успішно видалено!');

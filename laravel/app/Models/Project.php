@@ -14,10 +14,26 @@ class Project extends Model
         'user_id',
         'image',
     ];
-    public function users(){
+
+    public function users()
+    {
         return $this->belongsToMany(User::class);
     }
-    public function owner(){
+
+    public function owner()
+    {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function scopeOwnedBy($query, User $user)
+    {
+        return $query->where('user_id', $user->id);
+    }
+
+    public function scopeParticipatingIn($query, User $user)
+    {
+        return $query->whereHas('users', function ($q) use ($user) {
+            $q->where('user_id', $user->id);
+        });
     }
 }
