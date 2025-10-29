@@ -131,6 +131,7 @@
       <path value="$PROJECT_DIR$/laravel/vendor/paragonie/constant_time_encoding" />
       <path value="$PROJECT_DIR$/laravel/vendor/paragonie/random_compat" />
       <path value="$PROJECT_DIR$/laravel/vendor/league/oauth1-client" />
+      <path value="$PROJECT_DIR$/laravel/vendor/predis/predis" />
     </include_path>
   </component>
   <component name="PhpProjectSharedConfiguration" php_language_level="8.2" />
