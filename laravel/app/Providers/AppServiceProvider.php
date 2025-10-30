@@ -2,8 +2,7 @@
 
 namespace App\Providers;
 
-use App\Models\Project;
-use App\Policies\ProjectPolicy;
+use App\Repositories\UserRepository;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -13,7 +12,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton('UserRepository', function ($app) {
+            return new UserRepository;
+        });
     }
 
     /**
