@@ -57,6 +57,101 @@
                         <div class="fs-5" style="white-space: pre-wrap;">{{ $project->description }}</div>
                     </div>
                 </div>
+
+                {{-- =================================== --}}
+                {{-- ↓↓↓ БЛОК: СПИСОК ТАСКІВ ↓↓↓ --}}
+                {{-- =================================== --}}
+                <div class="card shadow-sm mt-4">
+
+                    {{-- Ми додали сюди d-flex, щоб розмістити заголовок і кнопку на одному рядку --}}
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Завдання проєкту</h5>
+
+                        {{--
+                            Кнопка "Створити завдання"
+                            Відображається, якщо поточний користувач є власником проєкту
+                        --}}
+                        @if(auth()->id() === $project->user_id)
+                            <a href="{{ route('task.create', $project) }}" class="btn btn-primary btn-sm">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-plus-lg" viewBox="0 0 16 16">
+                                    <path fill-rule="evenodd" d="M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5A.5.5 0 0 1 8 2"/>
+                                </svg>
+                                Створити завдання
+                            </a>
+                        @endif
+                    </div>
+
+                    @if ($project->tasks->isEmpty())
+                        <div class="card-body">
+                            <p class="text-muted mb-0">Для цього проєкту ще не створено завдань.</p>
+                        </div>
+                    @else
+                        <ul class="list-group list-group-flush">
+                            {{-- Маленький заголовок для списку --}}
+                            <li class="list-group-item d-flex justify-content-between align-items-center bg-light-subtle">
+                                <span class="fw-bold small text-muted">Назва завдання</span>
+                                <span class="fw-bold small text-muted text-end" style="min-width: 170px;">Пріоритет / Статус</span>
+                            </li>
+
+                            {{-- Цикл по тасках --}}
+                            @foreach ($project->tasks as $task)
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+
+                                    {{-- Назва таска (як посилання) --}}
+                                    <div>
+                                        <a href="{{ route('task.show',[$project, $task]) }}" class="text-decoration-none fs-6">{{ $task->title }}</a>
+                                    </div>
+
+                                    {{-- Бейджі для Пріоритету та Статусу --}}
+                                    <div class="text-end" style="min-width: 170px;">
+
+                                        {{-- Пріоритет --}}
+                                        @switch($task->priority->value)
+                                            @case('lite')
+                                                <span class="badge bg-info-subtle text-info-emphasis rounded-pill me-1">
+                                    <small>Lite</small>
+                                </span>
+                                                @break
+                                            @case('normal')
+                                                <span class="badge bg-warning-subtle text-warning-emphasis rounded-pill me-1">
+                                    <small>Normal</small>
+                                </span>
+                                                @break
+                                            @case('hard')
+                                                <span class="badge bg-danger-subtle text-danger-emphasis rounded-pill me-1">
+                                    <small>Hard</small>
+                                </span>
+                                                @break
+                                        @endswitch
+
+                                        {{-- Статус --}}
+                                        @switch($task->status->value)
+                                            @case('pending')
+                                                <span class="badge bg-secondary-subtle text-secondary-emphasis rounded-pill">
+                                    <small>Pending</small>
+                                </span>
+                                                @break
+                                            @case('in_progress')
+                                                <span class="badge bg-primary-subtle text-primary-emphasis rounded-pill">
+                                    <small>In Progress</small>
+                                </span>
+                                                @break
+                                            @case('done')
+                                                <span class="badge bg-success-subtle text-success-emphasis rounded-pill">
+                                    <small>Done</small>
+                                </span>
+                                                @break
+                                        @endswitch
+                                    </div>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
+                </div>
+                {{-- =================================== --}}
+                {{-- ↑↑↑ КІНЕЦЬ БЛОКУ ТАСКІВ ↑↑↑ --}}
+                {{-- =================================== --}}
+
             </div>
 
             {{-- =================================== --}}
@@ -116,7 +211,7 @@
                         </div> {{-- кінець .card-body --}}
                     </div> {{-- кінець .card --}}
                 @endif
-                {{-- ======================= ТУТ БУВ ЗАЙВИЙ </div> ======================= --}}
+                {{-- (Я прибрав звідси твій закоментований зайвий </div>) --}}
 
                 {{-- ----------------------------- --}}
                 {{-- БЛОК "ВЛАСНИК" --}}
@@ -148,9 +243,9 @@
                     </div>
                 </div>
 
-                {{-- ----------------------------- --}}
-                {{-- БЛОК "УЧАСНИКИ" --}}
-                {{-- ----------------------------- --}}
+                {{-- =================================== --}}
+                {{-- ↓↓↓ ОНОВЛЕНИЙ БЛОК "УЧАСНИКИ" ↓↓↓ --}}
+                {{-- =================================== --}}
                 <div class="card shadow-sm mb-3">
                     <div class="card-header">
                         <h5 class="mb-0">Учасники</h5>
@@ -163,31 +258,56 @@
                     @else
                         <ul class="list-group list-group-flush">
                             @foreach ($project->users as $member)
-                                <li class="list-group-item d-flex align-items-center">
-                                    @if($member->avatar)
-                                        <img src="{{ asset('storage/' . $member->avatar) }}"
-                                             alt="{{ $member->name }}"
-                                             class="rounded-circle me-3"
-                                             style="width: 40px; height: 40px; object-fit: cover;">
-                                    @else
-                                        <div class="rounded-circle bg-secondary me-3 d-flex align-items-center justify-content-center text-white"
-                                             style="width: 40px; height: 40px; font-size: 16px;">
-                                            {{ strtoupper(substr($member->name, 0, 1)) }}
+                                {{--
+                                    1. Додано 'justify-content-between'
+                                    2. Вся інфа про юзера обгорнута в <div>, щоб кнопка "відлипла"
+                                --}}
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+
+                                    {{-- Групуючий div для інфо про юзера --}}
+                                    <div class="d-flex align-items-center">
+                                        @if($member->avatar)
+                                            <img src="{{ asset('storage/' . $member->avatar) }}"
+                                                 alt="{{ $member->name }}"
+                                                 class="rounded-circle me-3"
+                                                 style="width: 40px; height: 40px; object-fit: cover;">
+                                        @else
+                                            <div class="rounded-circle bg-secondary me-3 d-flex align-items-center justify-content-center text-white"
+                                                 style="width: 40px; height: 40px; font-size: 16px;">
+                                                {{ strtoupper(substr($member->name, 0, 1)) }}
+                                            </div>
+                                        @endif
+                                        <div>
+                                            <h6 class="mb-0">
+                                                <a href="{{ route('users.show', $member) }}" class="text-dark text-decoration-none">
+                                                    {{ $member->name }}
+                                                </a>
+                                            </h6>
+                                            <span class="text-muted small">{{ $member->email }}</span>
                                         </div>
-                                    @endif
-                                    <div>
-                                        <h6 class="mb-0">
-                                            <a href="{{ route('users.show', $member) }}" class="text-dark text-decoration-none">
-                                                {{ $member->name }}
-                                            </a>
-                                        </h6>
-                                        <span class="text-muted small">{{ $member->email }}</span>
                                     </div>
+
+                                    {{-- 3. НОВА КНОПКА (видна тільки власнику) --}}
+                                    @if (auth()->id() === $project->user_id)
+                                        <form action="{{ route('project.kick', [$project, $member]) }}" method="POST" onsubmit="return confirm('Ви впевнені, що хочете видалити {{ $member->name }} з проєкту?');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-outline-danger btn-sm" title="Видалити з проєкту">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-x-lg" viewBox="0 0 16 16">
+                                                    <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"/>
+                                                </svg>
+                                            </button>
+                                        </form>
+                                    @endif
+
                                 </li>
                             @endforeach
                         </ul>
                     @endif
                 </div>
+                {{-- =================================== --}}
+                {{-- ↑↑↑ КІНЕЦЬ ОНОВЛЕНОГО БЛОКУ ↑↑↑ --}}
+                {{-- =================================== --}}
 
             </div> {{-- кінець .col-md-4 --}}
         </div> {{-- кінець .row --}}

@@ -8,11 +8,12 @@ use App\Services\FileService;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\Request;
 use App\Models\Project;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Validation\Rule;
 
 class ProjectController extends Controller
 {
-    public function __construct(
+    function __construct(
         private FileService $fileService
     )
     {
@@ -22,10 +23,19 @@ class ProjectController extends Controller
     function index()
     {
         $user = auth()->user();
-        $ownedProjects = Project::ownedBy($user)->get();
-        $participatingProjects = Project::participatingIn($user)->get();
 
-        return view('projects.index', compact('ownedProjects', 'participatingProjects'));
+        $cacheKey = "user.{$user->id}.projects_dashboard";
+
+        $ttl = now()->addHours(2);
+
+        $projectsData = cache()->remember($cacheKey, $ttl, function () use ($user) {
+            return [
+                'ownedProjects'       => Project::ownedBy($user)->get(),
+                'participatingProjects' => Project::participatingIn($user)->get(),
+            ];
+        });
+
+        return view('projects.index', $projectsData);
     }
 
     function create()
@@ -56,9 +66,17 @@ class ProjectController extends Controller
     {
         $this->authorize('view', $project);
 
+        $cacheKey = "project.{$project->id}.show";
+        $ttl = now()->addHours(2);
+
+        $project = cache()->remember($cacheKey, $ttl, function () use ($project) {
+            $project->load('tasks', 'users');
+
+            return $project;
+        });
+
         return view('projects.show', compact('project'));
     }
-
     /**
      * @throws AuthorizationException
      */
@@ -118,14 +136,9 @@ class ProjectController extends Controller
 
     function add(Project $project, Request $request)
     {
-        $validated = $request->validate([
-            'email' => [
-                'required',
-                'string',
-                'email',
-                'max:255',
-                Rule::exists('users', 'email')
-            ],
+        $this->authorize('update', $project);
+        $validated = $request->validate(['email' => ['required', 'string', 'email', 'max:255',
+            Rule::exists('users', 'email')],
         ], [
             'email.exists' => 'Користувача з таким email не існує.'
         ]);
@@ -140,6 +153,16 @@ class ProjectController extends Controller
         }
 
         $project->users()->attach($user->id);
+        Cache::forget("project.{$project->id}.show");
+        Cache::forget("user.{$project->user_id}.projects_dashboard");
         return redirect()->back()->with('success', 'Користувач успішно доданий!');
+    }
+    function kick(Project $project, User $user)
+    {
+        $this->authorize('update', $project);
+        $project->users()->detach($user);
+        Cache::forget("project.{$project->id}.show");
+        Cache::forget("user.{$project->user_id}.projects_dashboard");
+        return redirect()->back()->with('success', 'Користувача успішно видалено!');
     }
 }

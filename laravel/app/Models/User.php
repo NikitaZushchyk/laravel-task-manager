@@ -58,6 +58,9 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return $this->belongstoMany(Project::class);
     }
+    public function tasks(){
+        return $this->belongstoMany(Task::class);
+    }
 
     public function ownedProjects()
     {
