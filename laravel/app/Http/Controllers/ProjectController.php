@@ -12,7 +12,7 @@ use Illuminate\Validation\Rule;
 
 class ProjectController extends Controller
 {
-    public function __construct(
+    function __construct(
         private FileService $fileService
     )
     {
@@ -118,14 +118,9 @@ class ProjectController extends Controller
 
     function add(Project $project, Request $request)
     {
-        $validated = $request->validate([
-            'email' => [
-                'required',
-                'string',
-                'email',
-                'max:255',
-                Rule::exists('users', 'email')
-            ],
+        $this->authorize('update', $project);
+        $validated = $request->validate(['email' => ['required', 'string', 'email', 'max:255',
+            Rule::exists('users', 'email')],
         ], [
             'email.exists' => 'Користувача з таким email не існує.'
         ]);
@@ -141,5 +136,11 @@ class ProjectController extends Controller
 
         $project->users()->attach($user->id);
         return redirect()->back()->with('success', 'Користувач успішно доданий!');
+    }
+    function kick(Project $project, User $user)
+    {
+        $this->authorize('update', $project);
+        $project->users()->detach($user);
+        return redirect()->back()->with('success', 'Користувача успішно видалено!');
     }
 }
