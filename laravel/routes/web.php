@@ -7,6 +7,7 @@ use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\RegisterController;
+use App\Http\Controllers\TaskController;
 use App\Http\Controllers\UserController;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\Request;
@@ -67,7 +68,18 @@ Route::middleware('auth')->group(function () {
         Route::get('/{project}/edit', [ProjectController::class, 'edit'])->name('project.edit');
         Route::put('/{project}/edit', [ProjectController::class, 'update'])->name('project.update');
         Route::post('/{project}/add', [ProjectController::class, 'add'])->name('project.add');
+        Route::delete('/{project}/kick/{user}', [ProjectController::class, 'kick'])->name('project.kick');
         Route::delete('/{project}/delete', [ProjectController::class, 'destroy'])->name('project.destroy');
+        Route::prefix('{project}/task')->scopeBindings()->group(function () {
+           Route::get('/show/{task}', [TaskController::class, 'show'])->name('task.show');
+           Route::get('/create', [TaskController::class, 'create'])->name('task.create');
+           Route::post('/create', [TaskController::class, 'store'])->name('task.store');
+           Route::get('/{task}/edit', [TaskController::class, 'edit'])->name('task.edit');
+           Route::put('/{task}/edit', [TaskController::class, 'update'])->name('task.update');
+           Route::delete('/{task}/delete', [TaskController::class, 'destroy'])->name('task.destroy');
+           Route::post('/{task}/add', [TaskController::class, 'add'])->name('task.add');
+           Route::delete('/{task}/kick/{user}', [TaskController::class, 'kick'])->name('task.kick');
+        });
     });
 
     Route::get('/users', [UserController::class, 'index'])->name('users');
