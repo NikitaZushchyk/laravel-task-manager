@@ -26,9 +26,14 @@ class UserObserver
     /**
      * Handle the User "deleted" event.
      */
-    public function deleted(User $user): void
+    public function deleting(User $user): void
     {
         Cache::forget('user:all');
+        $projects = $user->projects;
+
+        foreach ($projects as $project) {
+            Cache::forget("project.{$project->id}.show");
+        }
     }
 
     /**
