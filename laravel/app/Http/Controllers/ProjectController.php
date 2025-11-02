@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\UserAddedToProject;
+use App\Events\UserKickedFromProject;
 use App\Http\Requests\ProjectRequest;
 use App\Models\User;
 use App\Services\FileService;
@@ -154,7 +156,8 @@ class ProjectController extends Controller
 
         $project->users()->attach($user->id);
         Cache::forget("project.{$project->id}.show");
-        Cache::forget("user.{$project->user_id}.projects_dashboard");
+        Cache::forget("user.{$user->id}.projects_dashboard");
+        UserAddedToProject::dispatch($project, $user,auth()->user());
         return redirect()->back()->with('success', 'Користувач успішно доданий!');
     }
     function kick(Project $project, User $user)
@@ -162,7 +165,8 @@ class ProjectController extends Controller
         $this->authorize('update', $project);
         $project->users()->detach($user);
         Cache::forget("project.{$project->id}.show");
-        Cache::forget("user.{$project->user_id}.projects_dashboard");
+        Cache::forget("user.{$user->id}.projects_dashboard");
+        UserKickedFromProject::dispatch($project, $user,auth()->user());
         return redirect()->back()->with('success', 'Користувача успішно видалено!');
     }
 }
