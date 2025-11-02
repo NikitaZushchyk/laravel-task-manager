@@ -46,7 +46,6 @@ class AddUserTaskRequest extends FormRequest
                     }
                     if ($task->users()->where('user_id', $value)->exists()) {
                         $fail('Цей користувач вже прикріплений до даного завдання.');
-                        return;
                     }
                 }
             ]

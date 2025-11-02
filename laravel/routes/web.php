@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AvatarController;
+use App\Http\Controllers\CommentController;
 use App\Http\Controllers\GoogleLoginController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\PasswordController;
@@ -79,6 +80,8 @@ Route::middleware('auth')->group(function () {
            Route::delete('/{task}/delete', [TaskController::class, 'destroy'])->name('task.destroy');
            Route::post('/{task}/add', [TaskController::class, 'add'])->name('task.add');
            Route::delete('/{task}/kick/{user}', [TaskController::class, 'kick'])->name('task.kick');
+           Route::post('/{task}/comment/add', [CommentController::class, 'store'])->name('comment.store');
+           Route::delete('/{task}/comment/delete/{comment}', [CommentController::class, 'delete'])->scopeBindings()->name('comment.delete');
         });
     });
 

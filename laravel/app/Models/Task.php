@@ -22,6 +22,9 @@ class Task extends Model
     public function project(){
         return $this->belongsTo(Project::class);
     }
+    public function comments(){
+        return $this->hasMany(Comment::class);
+    }
     protected $casts = [
         'status' => TaskStatus::class,
         'priority' => TaskPriority::class,

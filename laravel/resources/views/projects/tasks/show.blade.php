@@ -2,10 +2,18 @@
 
 @section('content')
     <div class="container">
-        {{-- ======================= СПОВІЩЕННЯ (як у вас) ======================= --}}
+        {{-- ======================= СПОВІЩЕННЯ ======================= --}}
         @if (session('success'))
             <div class="alert alert-success alert-dismissible fade show" role="alert">
                 <strong>Успіх!</strong> {{ session('success') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        @endif
+
+        {{-- Я додав 'message' для сумісності з вашим CommentController --}}
+        @if (session('message'))
+            <div class="alert alert-info alert-dismissible fade show" role="alert">
+                {{ session('message') }}
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
         @endif
@@ -25,11 +33,7 @@
             {{-- =================================== --}}
             <div class="col-md-8">
 
-                {{--
-                    Кнопка "Назад"
-                    Веде на сторінку проєкту, до якого належить цей таск.
-                    Ми припускаємо, що у вас є зв'язок $task->project
-                --}}
+                {{-- Кнопка "Назад" --}}
                 <a href="{{ route('project.show', $task->project) }}" class="btn btn-outline-secondary mb-3">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-left" viewBox="0 0 16 16">
                         <path fill-rule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8"/>
@@ -41,11 +45,6 @@
                 <div class="card shadow-sm">
                     <div class="card-header d-flex justify-content-between align-items-center">
                         <h5 class="mb-0">Деталі завдання</h5>
-                        {{--
-                            Кнопка "Редагувати"
-                            Видна тільки власнику проєкту
-                            Ми припускаємо, що у вас є зв'язок $task->project->owner
-                        --}}
                         @if (auth()->id() === $task->project->user_id)
                             <a href="{{ route('task.edit', [$task->project, $task]) }}" class="btn btn-primary btn-sm">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-pencil-square" viewBox="0 0 16 16">
@@ -124,30 +123,107 @@
                     </div>
 
                     {{--
-                        Цей блок (список коментарів) тепер бачать ВСІ,
-                        хто має доступ до сторінки таску.
+                        ==================================
+                        ПОЧАТОК ЗМІН: Показ коментарів
+                        ==================================
                     --}}
                     <div class="card-body">
-                        {{-- Сюди ви потім додасте цикл для показу коментарів --}}
-                        {{-- Наприклад: @foreach($task->comments as $comment) ... @endforeach --}}
+                        {{-- Використовуємо @forelse для циклу, який має "запасний" варіант --}}
+                        {{-- Ми також сортуємо коментарі, щоб найновіші були зверху --}}
+                        @forelse ($task->comments->sortByDesc('created_at') as $comment)
+                            <div class="mb-4">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    {{-- Інфо про автора --}}
+                                    <div class="d-flex align-items-center">
+                                        {{-- Аватар (або ініціали) --}}
+                                        @if($comment->user->avatar)
+                                            <img src="{{ asset('storage/' . $comment->user->avatar) }}" alt="{{ $comment->user->name }}" class="rounded-circle me-2" style="width: 32px; height: 32px; object-fit: cover;">
+                                        @else
+                                            <div class="rounded-circle bg-secondary me-2 d-flex align-items-center justify-content-center text-white" style="width: 32px; height: 32px; font-size: 14px;">
+                                                {{ strtoupper(substr($comment->user->name, 0, 1)) }}
+                                            </div>
+                                        @endif
+                                        <span class="fw-bold">{{ $comment->user->name }}</span>
+                                        <small class="text-muted ms-2">{{ $comment->created_at->diffForHumans() }}</small>
+                                    </div>
 
-                        <p class="text-muted">Тут буде список коментарів...</p>
+                                    {{--
+                                        Кнопка "Видалити"
+                                        Показуємо, ЯКЩО:
+                                        1. Поточний юзер - автор коментаря
+                                        2. Поточний юзер - власник ПРОЄКТУ
+                                    --}}
+                                    @if(auth()->id() === $comment->user_id || auth()->id() === $task->project->user_id)
+                                        <form action="{{ route('comment.delete', [$task->project, $task, $comment]) }}" method="POST" onsubmit="return confirm('Ви впевнені, що хочете видалити цей коментар?');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-outline-danger btn-sm" title="Видалити коментар">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-x-lg" viewBox="0 0 16 16">
+                                                    <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"/>
+                                                </svg>
+                                            </button>
+                                        </form>
+                                    @endif
+                                </div>
+
+                                {{-- Тіло коментаря --}}
+                                {{-- 'ms-4 ps-3' додає відступ, щоб текст був під автором --}}
+                                <div class="ms-4 ps-3" style="white-space: pre-wrap;">
+                                    {{ $comment->content }}
+                                </div>
+                            </div>
+
+                            {{-- Додаємо лінію-розділювач, але не після останнього --}}
+                            @if(!$loop->last)
+                                <hr class="my-3">
+                            @endif
+
+                        @empty
+                            {{-- Це покажеться, якщо $task->comments порожній --}}
+                            <p class="text-muted text-center my-3">Коментарів ще немає. Будьте першим!</p>
+                        @endforelse
                     </div>
+                    {{-- ===================================
+                        КІНЕЦЬ ЗМІН
+                        ================================== --}}
+
 
                     {{--
-                        А ось форму бачать ТІЛЬКИ власник проєкту
-                        АБО прикріплені до таску користувачі.
+                        Форма додавання коментаря.
+                        Перевірка @if вже правильна.
                     --}}
                     @if(auth()->id() === $task->project->user_id || $task->users->contains(auth()->id()))
                         <div class="card-footer">
-                            <form action="#" {{-- route('task.comment', [$task->project, $task]) --}} method="POST">
+                            {{--
+                                ==================================
+                                ПОЧАТОК ЗМІН: Виправлено форму
+                                ==================================
+                            --}}
+                            <form action="{{ route('comment.store', [$task->project, $task]) }}" method="POST">
                                 @csrf
                                 <div class="mb-3">
-                                    <label for="comment_body" class="form-label">Ваш коментар:</label>
-                                    <textarea class="form-control" id="comment_body" name="body" rows="3" required></textarea>
+                                    <label for="comment_content" class="form-label">Ваш коментар:</label>
+                                    {{--
+                                        1. Змінено 'name' з 'body' на 'content'
+                                        2. Додано обробку помилок валідації
+                                    --}}
+                                    <textarea class="form-control @error('content') is-invalid @enderror"
+                                              id="comment_content"
+                                              name="content"
+                                              rows="3"
+                                              required>{{ old('content') }}</textarea>
+
+                                    @error('content')
+                                    <div class="invalid-feedback">
+                                        {{ $message }}
+                                    </div>
+                                    @enderror
                                 </div>
                                 <button type="submit" class="btn btn-primary">Надіслати</button>
                             </form>
+                            {{-- ===================================
+                                КІНЕЦЬ ЗМІН
+                                ================================== --}}
                         </div>
                     @endif
                 </div>
@@ -159,9 +235,7 @@
             {{-- =================================== --}}
             <div class="col-md-4">
 
-                {{-- ----------------------------- --}}
                 {{-- КНОПКИ КЕРУВАННЯ (ТІЛЬКИ ДЛЯ ВЛАСНИКА) --}}
-                {{-- ----------------------------- --}}
                 @if (auth()->id() === $task->project->user_id)
                     <div class="card shadow-sm mb-3">
                         <div class="card-header">
@@ -177,30 +251,15 @@
                             </button>
 
                             {{-- Блок з формою додавання юзера до таску --}}
-                            {{-- Ми показуємо помилку, якщо вона стосується 'user_id' --}}
                             <div class="collapse @if($errors->has('user_id')) show @endif" id="addUserToTaskCollapse">
                                 <hr>
                                 <form action="{{ route('task.add', [$task->project, $task]) }}" method="POST">
                                     @csrf
                                     <div class="mb-3">
                                         <label for="user_id" class="form-label small">Виберіть учасника проєкту:</label>
-                                        {{--
-                                            Тепер ми відправляємо 'user_id', а не 'email'.
-                                            Додано клас is-invalid для підсвічування помилки.
-                                        --}}
                                         <select class="form-select @error('user_id') is-invalid @enderror" id="user_id" name="user_id" required>
                                             <option value="" disabled selected>-- Учасники проєкту --</option>
-
-                                            {{--
-                                                $task->project->users — це всі учасники проєкту.
-                                                $task->users — це ті, хто ВЖЕ прикріплений до таску.
-                                            --}}
                                             @foreach ($task->project->users as $member)
-                                                {{--
-                                                    Показуємо юзера в списку, ТІЛЬКИ ЯКЩО
-                                                    його НЕМАЄ ($task->users->contains($member) == false)
-                                                    в списку прикріплених до таску.
-                                                --}}
                                                 @if (!$task->users->contains($member))
                                                     <option value="{{ $member->id }}">{{ $member->name }} ({{ $member->email }})</option>
                                                 @endif
@@ -220,18 +279,12 @@
                     </div> {{-- кінець .card --}}
                 @endif
 
-                {{-- ----------------------------- --}}
                 {{-- БЛОК "ПРИЗНАЧЕНІ ВИКОНАВЦІ" (для таску) --}}
-                {{-- ----------------------------- --}}
                 <div class="card shadow-sm mb-3">
                     <div class="card-header">
                         <h5 class="mb-0">Призначені виконавці</h5>
                     </div>
 
-                    {{--
-                        Припускаємо, що у вас є зв'язок "багато-до-багатьох"
-                        в моделі Task: public function users()
-                    --}}
                     @if ($task->users->isEmpty())
                         <div class="card-body">
                             <p class="text-muted mb-0">Для цього завдання ще не призначено виконавців.</p>
@@ -281,9 +334,7 @@
                     @endif
                 </div>
 
-                {{-- ----------------------------- --}}
                 {{-- БЛОК "ВЛАСНИК ПРОЄКТУ" (для контексту) --}}
-                {{-- ----------------------------- --}}
                 <div class="card shadow-sm mb-3">
                     <div class="card-header">
                         <h5 class="mb-0">Власник проєкту</h5>
