@@ -1,8 +1,10 @@
 <?php
 
 use App\Http\Controllers\AvatarController;
+use App\Http\Controllers\CommentController;
 use App\Http\Controllers\GoogleLoginController;
 use App\Http\Controllers\LoginController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
@@ -34,6 +36,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/main', function () {
         return view('main');
     });
+    Route::get('/notification', [NotificationController::class, 'index'])->name('notification');
 
     Route::prefix('profile')->group(function () {
         Route::get('/', [ProfileController::class, 'show'])->name('profile');
@@ -79,6 +82,8 @@ Route::middleware('auth')->group(function () {
            Route::delete('/{task}/delete', [TaskController::class, 'destroy'])->name('task.destroy');
            Route::post('/{task}/add', [TaskController::class, 'add'])->name('task.add');
            Route::delete('/{task}/kick/{user}', [TaskController::class, 'kick'])->name('task.kick');
+           Route::post('/{task}/comment/add', [CommentController::class, 'store'])->name('comment.store');
+           Route::delete('/{task}/comment/delete/{comment}', [CommentController::class, 'delete'])->scopeBindings()->name('comment.delete');
         });
     });
 
