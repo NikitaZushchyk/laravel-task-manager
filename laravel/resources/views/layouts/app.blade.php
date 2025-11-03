@@ -94,8 +94,8 @@
 
                 @guest
                     <div class="text-end ms-auto">
-                        <a href="/login" role="button" class="btn btn-outline-dark me-2">Увійти</a>
-                        <a href="/register" role="button" class="btn btn-primary">Реєстрація</a>
+                        <a href="{{ route('login') }}" role="button" class="btn btn-outline-dark me-2">Увійти</a>
+                        <a href="{{ route('register') }}" role="button" class="btn btn-primary">Реєстрація</a>
                     </div>
                     @endGuest
             </div>

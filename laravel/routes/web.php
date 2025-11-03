@@ -20,13 +20,13 @@ Route::get('/', function () {
 });
 
 Route::middleware('guest')->group(function () {
-    Route::get('/register', [RegisterController::class, 'create']);
+    Route::get('/register', [RegisterController::class, 'create'])->name('register');
     Route::post('/register', [RegisterController::class, 'store']);
 
     Route::get('/auth/google/callback', [GoogleLoginController::class, 'callback'])->name('google.callback');
     Route::get('/auth/google/redirect', [GoogleLoginController::class, 'redirect'])->name('google.redirect');
 
-    Route::get('/login', [LoginController::class, 'index']);
+    Route::get('/login', [LoginController::class, 'index'])->name('login');
     Route::post('/login', [LoginController::class, 'login'])->name('login');
 });
 
