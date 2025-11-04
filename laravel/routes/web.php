@@ -30,13 +30,12 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [LoginController::class, 'login'])->name('login');
 });
 
-Route::post('/logout', [LoginController::class, 'logout'])->name('logout');;
-
 Route::middleware('auth')->group(function () {
     Route::get('/main', function () {
         return view('main');
     });
     Route::get('/notification', [NotificationController::class, 'index'])->name('notification');
+    Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
     Route::prefix('profile')->group(function () {
         Route::get('/', [ProfileController::class, 'show'])->name('profile');
