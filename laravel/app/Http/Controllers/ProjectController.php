@@ -163,9 +163,6 @@ class ProjectController extends Controller
     function kick(Project $project, User $user)
     {
         $this->authorize('update', $project);
-        if ($project->user_id == $user->id) {
-            return redirect()->back()->with('error', 'Ви не можете видалити власника з проекту.');
-        }
         $project->users()->detach($user);
         Cache::forget("project.{$project->id}.show");
         Cache::forget("user.{$user->id}.projects_dashboard");

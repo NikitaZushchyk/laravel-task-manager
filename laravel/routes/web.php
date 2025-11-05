@@ -70,7 +70,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/{project}/edit', [ProjectController::class, 'edit'])->name('project.edit');
         Route::put('/{project}/edit', [ProjectController::class, 'update'])->name('project.update');
         Route::post('/{project}/add', [ProjectController::class, 'add'])->name('project.add');
-        Route::delete('/{project}/kick/{user}', [ProjectController::class, 'kick'])->name('project.kick');
+        Route::delete('/{project}/kick/{user}', [ProjectController::class, 'kick'])->scopeBindings()->name('project.kick');
         Route::delete('/{project}/delete', [ProjectController::class, 'destroy'])->name('project.destroy');
         Route::prefix('{project}/task')->scopeBindings()->group(function () {
            Route::get('/show/{task}', [TaskController::class, 'show'])->name('task.show');
