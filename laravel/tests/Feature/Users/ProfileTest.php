@@ -5,7 +5,9 @@ namespace Tests\Feature\Users;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class ProfileTest extends TestCase
@@ -129,5 +131,152 @@ class ProfileTest extends TestCase
             'email' => $user->email
         ]);
         $this->assertAuthenticated();
+    }
+    public function test_user_can_do_update_password(): void{
+        $this->withoutExceptionHandling();
+        $user=User::factory()->create([
+            'password' => Hash::make('12345678')
+        ]);
+
+        $this->actingAs($user)->get('/profile/edit');
+        $response = $this->actingAs($user)->patch('/password/update', [
+            'current_password' => '12345678',
+            'password' => '87654321',
+            'password_confirmation' => '87654321',
+        ]);
+
+        $response->assertStatus(302);
+        $response->assertRedirect('/profile/edit');
+        $user->refresh();
+
+        $this->assertTrue(Hash::check('87654321', $user->password));
+        $this->assertFalse(Hash::check('12345678', $user->password));
+        $this->assertAuthenticated();
+    }
+    public function test_user_cannot_do_update_with_wrong_password(): void{
+        $user=User::factory()->create([
+            'password' => Hash::make('12345678')
+        ]);
+
+        $this->actingAs($user)->get('/profile/edit');
+        $response = $this->actingAs($user)->patch('/password/update', [
+            'current_password' => '12345678',
+            'password' => '87654321',
+            'password_confirmation' => '12434234',
+        ]);
+
+        $response->assertStatus(302);
+        $response->assertRedirect('/profile/edit');
+        $user->refresh();
+        $response->assertSessionHasErrors('password');
+
+        $this->assertFalse(Hash::check('87654321', $user->password));
+        $this->assertTrue(Hash::check('12345678', $user->password));
+        $this->assertAuthenticated();
+    }
+    public function attribute_password_is_required_for_update_password(): void{
+        $user=User::factory()->create([
+            'password' => Hash::make('12345678')
+        ]);
+
+        $this->actingAs($user)->get('/profile/edit');
+        $response = $this->actingAs($user)->patch('/password/update', [
+            'current_password' => '12345678',
+            'password' => '8765',
+            'password_confirmation' => '8765',
+        ]);
+
+        $response->assertStatus(302);
+        $response->assertRedirect('/profile/edit');
+        $user->refresh();
+        $response->assertSessionHasErrors('password');
+
+        $this->assertFalse(Hash::check('8765', $user->password));
+        $this->assertTrue(Hash::check('12345678', $user->password));
+        $this->assertAuthenticated();
+    }
+    public function test_user_cannot_do_update_with_wrong_current_password(): void{
+        $user=User::factory()->create([
+            'password' => Hash::make('12345678')
+        ]);
+
+        $this->actingAs($user)->get('/profile/edit');
+        $response = $this->actingAs($user)->patch('/password/update', [
+            'current_password' => '12345689',
+            'password' => '87654321',
+            'password_confirmation' => '87654321',
+        ]);
+
+        $response->assertStatus(302);
+        $response->assertRedirect('/profile/edit');
+        $user->refresh();
+        $response->assertSessionHasErrors('current_password');
+
+        $this->assertFalse(Hash::check('87654321', $user->password));
+        $this->assertTrue(Hash::check('12345678', $user->password));
+        $this->assertAuthenticated();
+    }
+    public function test_user_can_do_update_avatar(): void{
+        $this->withoutExceptionHandling();
+        Storage::fake('public');
+        $file = UploadedFile::fake()->image('avatar.jpg');
+        $user=User::factory()->create();
+
+        $this->actingAs($user)->get('/profile/edit');
+        $response = $this->actingAs($user)->patch('avatar/update', [
+            'avatar' => $file,
+        ]);
+
+        $response->assertStatus(302);
+        $response->assertRedirect('/profile/edit');
+        $user->refresh();
+        $this->assertNotNull($user->avatar);
+        $this->assertNotEquals('avatar.jpg', $user->avatar);
+
+        Storage::disk('public')->assertExists($user->avatar);
+    }
+    public function test_user_cannot_do_update_avatar_with_wrong_file(): void{
+        Storage::fake('public');
+        $file = UploadedFile::fake()->create('document.txt', 100, 'text/plain');
+        $oldAvatar = 'existing_avatar.jpg';
+        $user = User::factory()->create([
+            'avatar' => $oldAvatar
+        ]);
+
+        $this->actingAs($user)->get('/profile/edit');
+        $response = $this->actingAs($user)->patch('avatar/update', [
+            'avatar' => $file,
+        ]);
+
+        $response->assertStatus(302);
+        $response->assertRedirect('/profile/edit');
+        $response->assertSessionHasErrors('avatar');
+
+        $user->refresh();
+        $this->assertEquals($oldAvatar, $user->avatar);
+
+        Storage::disk('public')->assertMissing($file->hashName());
+    }
+    public function test_user_can_do_delete_avatar(): void{
+        $this->withoutExceptionHandling();
+        Storage::fake('public');
+        $oldAvatarPath = 'avatars/my_old_avatar.jpg';
+        Storage::disk('public')->put($oldAvatarPath, 'fake-image-content');
+
+        $user = User::factory()->create([
+            'avatar' => $oldAvatarPath
+        ]);
+        Storage::disk('public')->assertExists($oldAvatarPath);
+
+        $this->actingAs($user)->get('/profile/edit');
+        $response = $this->actingAs($user)->delete('avatar/destroy');
+
+        $response->assertStatus(302);
+        $response->assertRedirect('/profile/edit');
+
+        $user->refresh();
+        $this->assertNull($user->avatar);
+
+        Storage::disk('public')->assertMissing($oldAvatarPath);
     }
 }

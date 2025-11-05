@@ -80,7 +80,7 @@ Route::middleware('auth')->group(function () {
            Route::put('/{task}/edit', [TaskController::class, 'update'])->name('task.update');
            Route::delete('/{task}/delete', [TaskController::class, 'destroy'])->name('task.destroy');
            Route::post('/{task}/add', [TaskController::class, 'add'])->name('task.add');
-           Route::delete('/{task}/kick/{user}', [TaskController::class, 'kick'])->name('task.kick');
+           Route::delete('/{task}/kick/{user}', [TaskController::class, 'kick'])->scopeBindings()->name('task.kick');
            Route::post('/{task}/comment/add', [CommentController::class, 'store'])->name('comment.store');
            Route::delete('/{task}/comment/delete/{comment}', [CommentController::class, 'delete'])->scopeBindings()->name('comment.delete');
         });
