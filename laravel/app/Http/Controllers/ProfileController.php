@@ -7,7 +7,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 class ProfileController extends Controller
 {
-    //
     function show(){
         return view('profile/show');
     }

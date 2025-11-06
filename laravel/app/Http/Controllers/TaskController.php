@@ -22,7 +22,6 @@ class TaskController extends Controller
 
         return view('projects.tasks.show', compact('project', 'task'));
     }
-
     /**
      * @throws AuthorizationException
      */
@@ -30,7 +29,6 @@ class TaskController extends Controller
         $this->authorize('update', $project);
         return view('projects.tasks.create', compact('project'));
     }
-
     function store(Project $project, StoreTaskRequest $request){
         $this->authorize('update', $project);
         $task = $request->validated();
@@ -38,32 +36,27 @@ class TaskController extends Controller
         return redirect()->route('task.show', [$project, $task])
             ->with('success', 'Завдання успішно створено!');
     }
-
     function edit(Project $project, Task $task){
         $this->authorize('update', $project);
         return view('projects.tasks.edit', compact('project', 'task'));
     }
-
     function update(Project $project, Task $task, StoreTaskRequest $request){
         $this->authorize('update', $project);
         $data = $request->validated();
         $this->taskServices->editTask($task, $data);
         return redirect()->route('task.show', [$project, $task])->with('success', 'Завдання успішно оновлено!');
     }
-
     function destroy(Project $project, Task $task){
         $this->authorize('update', $project);
         $this->taskServices->deleteTask($task);
         return redirect()->route('project.show', $project)->with('success', 'Завдання успішно видалено!');
     }
-
     function add(Project $project, Task $task, AddUserTaskRequest $request){
         $this->authorize('update', $project);
         $data = $request->validated();
         $this->taskServices->addUser($task,$data);
         return redirect()->route('task.show', [$project, $task])->with('success', 'Користувача успішно додано!');
     }
-
     function kick(Project $project, Task $task, User $user){
         $this->authorize('update', $project);
         $this->taskServices->kickUser($task,$user);
