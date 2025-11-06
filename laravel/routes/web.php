@@ -30,13 +30,12 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [LoginController::class, 'login'])->name('login');
 });
 
-Route::post('/logout', [LoginController::class, 'logout'])->name('logout');;
-
 Route::middleware('auth')->group(function () {
     Route::get('/main', function () {
         return view('main');
     });
     Route::get('/notification', [NotificationController::class, 'index'])->name('notification');
+    Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
     Route::prefix('profile')->group(function () {
         Route::get('/', [ProfileController::class, 'show'])->name('profile');
@@ -71,7 +70,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/{project}/edit', [ProjectController::class, 'edit'])->name('project.edit');
         Route::put('/{project}/edit', [ProjectController::class, 'update'])->name('project.update');
         Route::post('/{project}/add', [ProjectController::class, 'add'])->name('project.add');
-        Route::delete('/{project}/kick/{user}', [ProjectController::class, 'kick'])->name('project.kick');
+        Route::delete('/{project}/kick/{user}', [ProjectController::class, 'kick'])->scopeBindings()->name('project.kick');
         Route::delete('/{project}/delete', [ProjectController::class, 'destroy'])->name('project.destroy');
         Route::prefix('{project}/task')->scopeBindings()->group(function () {
            Route::get('/show/{task}', [TaskController::class, 'show'])->name('task.show');
@@ -81,7 +80,7 @@ Route::middleware('auth')->group(function () {
            Route::put('/{task}/edit', [TaskController::class, 'update'])->name('task.update');
            Route::delete('/{task}/delete', [TaskController::class, 'destroy'])->name('task.destroy');
            Route::post('/{task}/add', [TaskController::class, 'add'])->name('task.add');
-           Route::delete('/{task}/kick/{user}', [TaskController::class, 'kick'])->name('task.kick');
+           Route::delete('/{task}/kick/{user}', [TaskController::class, 'kick'])->scopeBindings()->name('task.kick');
            Route::post('/{task}/comment/add', [CommentController::class, 'store'])->name('comment.store');
            Route::delete('/{task}/comment/delete/{comment}', [CommentController::class, 'delete'])->scopeBindings()->name('comment.delete');
         });
