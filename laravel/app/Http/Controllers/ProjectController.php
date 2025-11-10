@@ -2,42 +2,24 @@
 
 namespace App\Http\Controllers;
 
-use App\Events\UserAddedToProject;
-use App\Events\UserKickedFromProject;
+use App\Http\Requests\AddUserProjectRequest;
 use App\Http\Requests\ProjectRequest;
-use App\Models\User;
-use App\Services\FileService;
-use Illuminate\Auth\Access\AuthorizationException;
-use Illuminate\Http\Request;
 use App\Models\Project;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Validation\Rule;
+use App\Models\User;
+use App\Services\ProjectServices;
+use Illuminate\Auth\Access\AuthorizationException;
 
 class ProjectController extends Controller
 {
     function __construct(
-        private FileService $fileService
-    )
+        private ProjectServices $projectServices)
     {
     }
 
-    //
     function index()
     {
-        $user = auth()->user();
-
-        $cacheKey = "user.{$user->id}.projects_dashboard";
-
-        $ttl = now()->addHours(2);
-
-        $projectsData = cache()->remember($cacheKey, $ttl, function () use ($user) {
-            return [
-                'ownedProjects'       => Project::ownedBy($user)->get(),
-                'participatingProjects' => Project::participatingIn($user)->get(),
-            ];
-        });
-
-        return view('projects.index', $projectsData);
+        $data = $this->projectServices->indexDashboard();
+        return view('projects.index', $data);
     }
 
     function create()
@@ -48,16 +30,9 @@ class ProjectController extends Controller
     function store(ProjectRequest $request)
     {
         $validated = $request->validated();
-        $path = null;
-        if ($request->hasFile('image')) {
-            $path = $this->fileService->storeImage($request->file('image'));
-        }
-        Project::create([
-            'user_id' => auth()->user()->id,
-            'title' => $validated['title'],
-            'description' => $validated['description'],
-            'image' => $path
-        ]);
+        $imageFile = $request->hasFile('image') ? $request->file('image') : null;
+
+        $this->projectServices->createProject($validated, $imageFile);
         return redirect()->route('projects')->with('success', 'Проєкт успішно створенно!');
     }
 
@@ -67,18 +42,10 @@ class ProjectController extends Controller
     function show(Project $project)
     {
         $this->authorize('view', $project);
-
-        $cacheKey = "project.{$project->id}.show";
-        $ttl = now()->addHours(2);
-
-        $project = cache()->remember($cacheKey, $ttl, function () use ($project) {
-            $project->load('tasks', 'users');
-
-            return $project;
-        });
-
-        return view('projects.show', compact('project'));
+        $projectData = $this->projectServices->showProject($project);
+        return view('projects.show', ['project' => $projectData]);
     }
+
     /**
      * @throws AuthorizationException
      */
@@ -95,30 +62,10 @@ class ProjectController extends Controller
     function update(ProjectRequest $request, Project $project)
     {
         $this->authorize('update', $project);
-
         $validated = $request->validated();
+        $imageFile = $request->hasFile('image') ? $request->file('image') : null;
 
-        $dataToUpdate = [
-            'title' => $validated['title'],
-            'description' => $validated['description'],
-        ];
-
-        $oldImagePath = null;
-
-        if ($request->hasFile('image')) {
-
-            if ($project->image) {
-                $oldImagePath = $project->image;
-            }
-
-            $path = $this->fileService->storeImage($request->file('image'));
-
-            $dataToUpdate['image'] = $path;
-        }
-
-        $project->update($dataToUpdate);
-
-        $this->fileService->deleteFile($oldImagePath);
+        $project = $this->projectServices->updateProject($project, $validated, $imageFile);
 
         return redirect()->route('project.show', $project)->with('success', 'Проєкт успішно редаговано!');
     }
@@ -129,44 +76,26 @@ class ProjectController extends Controller
     function destroy(Project $project)
     {
         $this->authorize('delete', $project);
-        if ($project->image) {
-            $this->fileService->deleteFile($project->image);
-        }
-        $project->delete();
+        $this->projectServices->deleteProject($project);
         return redirect()->route('projects')->with('success', 'Проєкт успішно видалено!');
     }
 
-    function add(Project $project, Request $request)
+    function add(Project $project, AddUserProjectRequest $request)
     {
-        $this->authorize('update', $project);
-        $validated = $request->validate(['email' => ['required', 'string', 'email', 'max:255',
-            Rule::exists('users', 'email')],
-        ], [
-            'email.exists' => 'Користувача з таким email не існує.'
-        ]);
-        $user = User::where('email', $validated['email'])->first();
+        $validated = $request->validated();
 
-        if ($project->user_id === $user->id) {
-            return redirect()->back()->withErrors(['email' => 'Користувач властник проєкту.']);
-        }
+        $this->projectServices->addUser($project, $validated);
 
-        if ($project->users()->where('user_id', $user->id)->exists()) {
-            return redirect()->back()->withErrors(['email' => 'Користувач вже участник проєкту.']);
-        }
-
-        $project->users()->attach($user->id);
-        Cache::forget("project.{$project->id}.show");
-        Cache::forget("user.{$user->id}.projects_dashboard");
-        UserAddedToProject::dispatch($project, $user,auth()->user());
         return redirect()->back()->with('success', 'Користувач успішно доданий!');
     }
+
+    /**
+     * @throws AuthorizationException
+     */
     function kick(Project $project, User $user)
     {
         $this->authorize('update', $project);
-        $project->users()->detach($user);
-        Cache::forget("project.{$project->id}.show");
-        Cache::forget("user.{$user->id}.projects_dashboard");
-        UserKickedFromProject::dispatch($project, $user,auth()->user());
+        $this->projectServices->kickUser($project, $user);
         return redirect()->back()->with('success', 'Користувача успішно видалено!');
     }
 }
