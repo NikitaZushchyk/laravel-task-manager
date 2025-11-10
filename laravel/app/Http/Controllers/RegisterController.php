@@ -8,7 +8,6 @@ use Illuminate\Support\Facades\Hash;
 
 class RegisterController extends Controller
 {
-    //
     function create(){
         return view('auth/register');
     }
