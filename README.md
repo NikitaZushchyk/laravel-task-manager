@@ -80,12 +80,7 @@
     docker-compose exec app php artisan migrate
     ```
 
-7.  **(Опціонально) Запустіть сідери, якщо вони є:**
-    ```bash
-    docker-compose exec app php artisan db:seed
-    ```
-
-8.  **Готово!**
+7.**Готово!**
     Проєкт доступний у вашому браузері за адресою `http://localhost:8000`.
 
 ---
