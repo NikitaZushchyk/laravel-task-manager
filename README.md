@@ -25,7 +25,7 @@
 * **База даних:** MySQL 8.0
 * **Кешування:** Redis
 * **Оточення:** Docker (Nginx, PHP-FPM, MySQL, Redis)
-* **Тестування:** PHPUnit (89 тестів)
+* **Тестування:** PHPUnit
 
 ---
 
@@ -44,7 +44,7 @@
 
 ## ⚙️ Встановлення та запуск (Docker)
 
-Проєкт повністю "докеризований". Для запуску потрібні лише `git` та `docker-compose`.
+Проєкт повністю "докеризований". Для запуску потрібні лише `git` та `docker-compose`. Ця інструкція є крос-платформенною (працює на Windows, macOS, Linux).
 
 1.  **Клонуйте репозиторій:**
     ```bash
@@ -52,40 +52,40 @@
     cd laravel-task-manager
     ```
 
-2.  **Створіть `.env` для Docker:**
-    (Цей крок потрібен для коректної роботи `docker-compose.yml`, який очікує змінні `UID` та `GID` для прав доступу до файлів)
-    ```bash
-    echo -e "UID=$(id -u)\nGID=$(id -g)" > .env
-    ```
-
-3.  **Підніміть Docker-контейнери:**
+2.  **Піднімі
+    ть Docker-контейнери:**
     ```bash
     docker-compose up -d --build
     ```
 
-4.  **Встановіть залежності Composer:**
+3.  **Встановіть залежності Composer:**
     (Використовуємо окремий сервіс `composer` з `docker-compose.yml`)
     ```bash
     docker-compose run --rm composer install
     ```
 
-5.  **Налаштуйте Laravel `.env`:**
+4.  **Налаштуйте Laravel `.env`:**
     (Ця команда створить `.env` файл *всередині* `app` контейнера)
     ```bash
     docker-compose exec app cp .env.example .env
     ```
 
-6.  **Згенеруйте ключ програми:**
+5.  **Згенеруйте ключ програми:**
     ```bash
     docker-compose exec app php artisan key:generate
     ```
 
-7.  **Запустіть міграції:**
+6.  **Запустіть міграції:**
     ```bash
     docker-compose exec app php artisan migrate
     ```
 
-9.  **Готово!**
+7.  **(Опціонально) Запустіть сідери, якщо вони є:**
+    ```bash
+    docker-compose exec app php artisan db:seed
+    ```
+
+8.  **Готово!**
     Проєкт доступний у вашому браузері за адресою `http://localhost:8000`.
 
 ---
