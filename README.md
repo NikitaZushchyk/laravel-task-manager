@@ -48,7 +48,7 @@
 
 1.  **Клонуйте репозиторій:**
     ```bash
-    git clone [https://gitlab.com/nikitazusik/laravel-task-manager.git](https://gitlab.com/nikitazusik/laravel-task-manager.git)
+    git clone https://gitlab.com/nikitazusik/laravel-task-manager.git
     cd laravel-task-manager
     ```
 
