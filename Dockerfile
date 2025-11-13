@@ -21,7 +21,7 @@ RUN docker-php-ext-configure gd --with-freetype --with-jpeg \
 
 RUN docker-php-ext-install pdo pdo_mysql mbstring exif pcntl bcmath zip opcache intl
 
-RUN pecl install redis && docker-php-ext-enable redis
+RUN pecl channel-update pecl.php.net && pecl install redis && docker-php-ext-enable redis
 
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
