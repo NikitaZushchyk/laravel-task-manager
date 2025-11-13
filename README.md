@@ -49,6 +49,8 @@
 1.  **Клонуйте репозиторій:**
     ```bash
     git clone https://gitlab.com/nikitazusik/laravel-task-manager.git
+    ```
+    ```bash
     cd laravel-task-manager
     ```
 
@@ -81,7 +83,7 @@
     ```
 
 7.**Готово!**
-    Проєкт доступний у вашому браузері за адресою `http://localhost:8000`.
+    Проєкт доступний у вашому браузері за адресою `http://localhost:8000`
 
 ---
 
